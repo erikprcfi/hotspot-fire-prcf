@@ -1,13 +1,13 @@
 {
- "terakhir_cek_utc": "2026-11-30T08:37:48Z",
- "titik_baru": 0,
+ "terakhir_cek_utc": "2026-11-30T10:41:13Z",
+ "titik_baru": 2,
  "arsip_tahunan_diperbarui": 0,
- "jumlah_catatan": 80576,
+ "jumlah_catatan": 80578,
  "jumlah_sp": 75615,
- "jumlah_nrt": 4961,
+ "jumlah_nrt": 4963,
  "rentang": [
   "2001-02-25",
-  "2026-11-28"
+  "2026-11-30"
  ],
  "tahun_arsip": [
   "2001",
@@ -58,10 +58,10 @@
    "doi": "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 30 Nov 2026 07:42:03 GMT",
-   "ukuran_byte": 1705457,
-   "sha256": "d4c0016fca35c0c6e3142454d84769d64fbe1b17f64074d821d38880702829fd",
-   "baris_total": 20335,
+   "last_modified": "Mon, 30 Nov 2026 09:42:05 GMT",
+   "ukuran_byte": 1790711,
+   "sha256": "3a1d0de35fa4773f493de65d13f05f602e96576d437ffbd3ace07c566610a9d6",
+   "baris_total": 21354,
    "baris_di_kotak": 2
   },
   {
@@ -71,11 +71,11 @@
    "doi": "10.5067/VIIRS/VJ214IMG_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 30 Nov 2026 07:44:15 GMT",
-   "ukuran_byte": 1631853,
-   "sha256": "010ce224a434ba6eefab894e1f014d1a290c2cee4c1af7b6f00be5719b6fe6fa",
-   "baris_total": 19450,
-   "baris_di_kotak": 4
+   "last_modified": "Mon, 30 Nov 2026 09:44:18 GMT",
+   "ukuran_byte": 1701841,
+   "sha256": "49270bb110fd054bc549dbd83dce3bf0b9ec84801cc81a1829c0906eed10bb56",
+   "baris_total": 20285,
+   "baris_di_kotak": 6
   },
   {
    "jenis": "NRT 7 hari",
@@ -84,10 +84,10 @@
    "doi": "10.5067/FIRMS/MODIS/MCD14DL.NRT.0061",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 30 Nov 2026 07:46:33 GMT",
-   "ukuran_byte": 258130,
-   "sha256": "6e7439b90a5671b2cc341d01c16494b656142edf08eba1caab4e69e833053752",
-   "baris_total": 3353,
+   "last_modified": "Mon, 30 Nov 2026 09:46:25 GMT",
+   "ukuran_byte": 267851,
+   "sha256": "4ca6f3e8ed238f6cc678da57ac14b4996d5ade4c9a297446664b5914685f163c",
+   "baris_total": 3479,
    "baris_di_kotak": 0
   }
  ],
@@ -110,7 +110,7 @@
   ],
   "NRT VIIRS NOAA-21 375 m": [
    "2026-08-01",
-   "2026-11-28"
+   "2026-11-30"
   ],
   "NRT MODIS Terra/Aqua 1 km": [
    "2026-09-01",
@@ -127,12 +127,6 @@
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-11-28T07:53:51Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-11-28T09:31:04Z",
     "baru": 2,
@@ -270,14 +264,20 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-11-30T10:41:13Z",
+    "baru": 2,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
   "latensi_median_jam": 3.7,
-  "latensi_n": 32,
+  "latensi_n": 34,
   "arsip_terverifikasi": 48,
   "hari_cuaca": 9464,
-  "jumlah_pembaruan_tercatat": 313
+  "jumlah_pembaruan_tercatat": 314
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
