@@ -43,9 +43,9 @@ function hanyaHD(judul, ket) {
 }
 const muat = (judul, sub, fn) => openPage(judul, sub, `<div class="fa" id="ikW"><div class="fa-card"><p class="fa-note">${I('Memuat…', 'Loading…')}</p></div></div>`, async () => {
   const w = document.getElementById('ikW');
-  try { await fn(w); } catch (e) { w.innerHTML = `<div class="fa-card"><p class="fa-err">${I('Data belum dapat dimuat. Coba lagi saat ada sinyal.', 'Data could not be loaded. Try again when online.')}</p></div>`; try { console.warn('[iklim]', e); } catch (_) { } }
+  try { await fn(w); if (w.querySelector('.ik-kosong')) { await new Promise(r => setTimeout(r, 1500)); await fn(w); } } catch (e) { w.innerHTML = `<div class="fa-card"><p class="fa-err">${I('Data belum dapat dimuat. Coba lagi saat ada sinyal.', 'Data could not be loaded. Try again when online.')}</p></div>`; try { console.warn('[iklim]', e); } catch (_) { } }
 });
-const kosong = (w, t) => { w.innerHTML = `<div class="fa-card"><p class="fa-err">${t || I('Belum ada data untuk Hutan Desa ini. Data dihitung otomatis; coba lagi nanti.', 'No data for this village forest yet. Data is computed automatically; try again later.')}</p></div>`; };
+const kosong = (w, t) => { w.innerHTML = `<div class="fa-card ik-kosong"><p class="fa-err">${t || I('Belum ada data untuk Hutan Desa ini. Data dihitung otomatis; coba lagi nanti.', 'No data for this village forest yet. Data is computed automatically; try again later.')}</p></div>`; };
 const pakai = k => { try { X() && X().pakai && X().pakai(k); } catch (e) { } };
 const keMenu = (w) => w.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { try { FHApp.hubGo(b.dataset.go); } catch (e) { } });
 const bulanNama = ym => { const [y, m] = ym.split('-'); return `${BLN()[+m - 1]} ${y}`; };
