@@ -85,7 +85,7 @@ for(const plat of PLAT){
      if(window.FH_ASLI){try{FHApp.closeAll()}catch(e){};await w(400);FHPengingat.open();await w(800);const b=document.querySelector('[data-simpan]');if(b){b.click();await w(2500);}o.pengingat=(window.__ln||[]).length;}
      // fitur 2.4: iklim & kesiagaan
      const buka=async(f,ms)=>{try{FHApp.closeAll()}catch(e){};await w(400);f();await w(ms||2500);return document.querySelector('#page.on #pageBody');};
-     let pg=await buka(()=>FHIklim.siaga());o.siaga=/Aman|Waspada|Siaga|Awas/.test((pg.querySelector('.ik-hero')||{}).innerText||'')?pg.querySelectorAll('.ik-row').length:0;
+     let pg=await buka(()=>FHIklim.siaga());o.siaga=/Aman|Waspada|Siaga|Awas/.test((pg.querySelector('.ik-hero')||{}).innerText||'')?pg.querySelectorAll('.ik-row').length:0;if(!o.siaga)o.siagaTeks=(pg.innerText||'').replace(/\s+/g,' ').slice(0,160);
      pg=await buka(()=>FHIklim.prakiraan());o.prak=pg.querySelectorAll('.ik-row[data-i]').length;
      pg=await buka(()=>FHIklim.kering());o.kering=/hari|days/.test((pg.querySelector('.ik-hero')||{}).innerText||'');
      pg=await buka(()=>FHIklim.banjir());o.banjir=pg.querySelectorAll('.ik-svg').length&&pg.querySelectorAll('.ik-kv b').length===4;
@@ -96,7 +96,7 @@ for(const plat of PLAT){
      {const a=pg.querySelector('.ik-tb a[download]');if(a){const r=await fetch(a.getAttribute('href'));const bb=new Uint8Array(await r.arrayBuffer());o.rekapPdf=r.ok&&String.fromCharCode(...bb.slice(0,4))==='%PDF'?bb.length:0;}else o.rekapPdf=0;}
      try{FHApp.closeAll()}catch(e){};await w(400);FHApp.go('dash');await w(3000);o.chip=!!document.querySelector('.hx-sg');
      try{FHApp.closeAll()}catch(e){};await w(500);return o;});
-    if(!(f.siaga>=4))masalah.push(`${lbl}: Indeks Siaga Desa tidak lengkap (${f.siaga})`);
+    if(!(f.siaga>=4))masalah.push(`${lbl}: Indeks Siaga Desa tidak lengkap (${f.siaga})${f.siagaTeks?' – layar: '+f.siagaTeks:''}`);
     if(f.prak!==6)masalah.push(`${lbl}: prakiraan musim api ${f.prak} bulan, seharusnya 6`);
     if(!f.kering)masalah.push(`${lbl}: halaman kekeringan kosong`);
     if(!f.banjir)masalah.push(`${lbl}: halaman debit sungai & banjir tidak lengkap`);
@@ -124,7 +124,7 @@ for(const plat of PLAT){
     const f=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),o={aktif:!!(window.FHWilSaya&&FHWilSaya.aktif())};if(!o.aktif)return o;
      const buka=async(f,ms)=>{try{FHApp.closeAll()}catch(e){};await w(400);f();await w(ms||2500);const B=()=>document.querySelector('#page.on #pageBody');for(let i=0;i<16;i++){const b=B();const t=b?b.innerText:'';if(b&&t.length>60&&!/Memuat…|Loading…/.test(t))break;await w(500);}return B()||document.body;};
      const kunci=pg=>/Khusus Hutan Desa|Partner village forests only/.test(pg.innerText);o.kunci=[];
-     let pg=await buka(()=>FHApp.hubGo('siaga'));if(kunci(pg))o.kunci.push('siaga');o.siaga=/Aman|Waspada|Siaga|Awas/.test((pg.querySelector('.ik-hero')||{}).innerText||'')?pg.querySelectorAll('.ik-row').length:0;
+     let pg=await buka(()=>FHApp.hubGo('siaga'));if(kunci(pg))o.kunci.push('siaga');o.siaga=/Aman|Waspada|Siaga|Awas/.test((pg.querySelector('.ik-hero')||{}).innerText||'')?pg.querySelectorAll('.ik-row').length:0;if(!o.siaga)o.siagaTeks=(pg.innerText||'').replace(/\s+/g,' ').slice(0,160);
      pg=await buka(()=>FHApp.hubGo('prakmusim'));if(kunci(pg))o.kunci.push('prakmusim');o.prak=pg.querySelectorAll('.ik-row[data-i]').length;
      pg=await buka(()=>FHApp.hubGo('kering'));if(kunci(pg))o.kunci.push('kering');o.kering=/hari|days/.test((pg.querySelector('.ik-hero')||{}).innerText||'');
      pg=await buka(()=>FHApp.hubGo('banjir'));if(kunci(pg))o.kunci.push('banjir');o.banjir=pg.querySelectorAll('.ik-svg').length&&pg.querySelectorAll('.ik-kv b').length===4;
@@ -142,7 +142,7 @@ for(const plat of PLAT){
     if(!f.aktif)masalah.push(`${lbl}: paket analisis otomatis wilayah SHP tidak termuat`);
     else{
      if(f.kunci.length)masalah.push(`${lbl}: alat masih terkunci untuk wilayah SHP → ${f.kunci.join(', ')}`);
-     if(!(f.siaga>=4))masalah.push(`${lbl}: Indeks Siaga (wilayah SHP) tidak lengkap (${f.siaga})`);
+     if(!(f.siaga>=4))masalah.push(`${lbl}: Indeks Siaga (wilayah SHP) tidak lengkap (${f.siaga})${f.siagaTeks?' – layar: '+f.siagaTeks:''}`);
      if(f.prak!==6)masalah.push(`${lbl}: prakiraan musim api (wilayah SHP) ${f.prak} bulan`);
      if(!f.kering)masalah.push(`${lbl}: kekeringan (wilayah SHP) kosong`);
      if(!f.banjir)masalah.push(`${lbl}: banjir (wilayah SHP) tidak lengkap`);
