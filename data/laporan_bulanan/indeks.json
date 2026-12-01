@@ -1,5 +1,5 @@
 {
- "diperbarui_utc": "2026-11-30T16:26Z",
+ "diperbarui_utc": "2026-12-01T18:15Z",
  "laporan": {
   "batangtau": {
    "2026-08": {
@@ -32,6 +32,17 @@
     "kb": 134,
     "sha256": "5e7f07d67a8a5cd7acacb966fbb00febe5e59c8b969df2cf2f225fca3f88ee02",
     "titik_25km": 3,
+    "titik_5km": 0,
+    "titik_hd": 0
+   },
+   "2026-11": {
+    "berkas": "laporan_bulanan/batangtau/2026-11.pdf",
+    "dibuat_utc": "2026-12-01T18:15Z",
+    "hari_tinggi_ekstrem": 0,
+    "hujan_mm": 642.3,
+    "kb": 123,
+    "sha256": "2f0ea955c5e256198a4dd11010fc99c25333091dd78964d14985b3954f2a5bb6",
+    "titik_25km": 1,
     "titik_5km": 0,
     "titik_hd": 0
    }
@@ -69,6 +80,17 @@
     "titik_25km": 2,
     "titik_5km": 0,
     "titik_hd": 0
+   },
+   "2026-11": {
+    "berkas": "laporan_bulanan/bukitbelang/2026-11.pdf",
+    "dibuat_utc": "2026-12-01T18:15Z",
+    "hari_tinggi_ekstrem": 0,
+    "hujan_mm": 718.7,
+    "kb": 149,
+    "sha256": "6fcc942bacc9ccc655c29ebecaa411bea9cf18804c447e104ee59c53c3064007",
+    "titik_25km": 0,
+    "titik_5km": 0,
+    "titik_hd": 0
    }
   },
   "bumilestari": {
@@ -104,6 +126,17 @@
     "titik_25km": 3,
     "titik_5km": 0,
     "titik_hd": 0
+   },
+   "2026-11": {
+    "berkas": "laporan_bulanan/bumilestari/2026-11.pdf",
+    "dibuat_utc": "2026-12-01T18:15Z",
+    "hari_tinggi_ekstrem": 0,
+    "hujan_mm": 618.4,
+    "kb": 114,
+    "sha256": "eeefe764296ca96c5bebe5bc1bce99403b6d4b691a9a4fa531a90fa6fb244135",
+    "titik_25km": 3,
+    "titik_5km": 2,
+    "titik_hd": 0
    }
   },
   "nangalauk": {
@@ -137,6 +170,17 @@
     "kb": 138,
     "sha256": "75fda58c41aac22955795e4b80d51182abde4c4c868b4e402d04a1e3b4b1333b",
     "titik_25km": 1,
+    "titik_5km": 0,
+    "titik_hd": 0
+   },
+   "2026-11": {
+    "berkas": "laporan_bulanan/nangalauk/2026-11.pdf",
+    "dibuat_utc": "2026-12-01T18:15Z",
+    "hari_tinggi_ekstrem": 0,
+    "hujan_mm": 639.3,
+    "kb": 166,
+    "sha256": "2333fdedd92a7e5ac8f7b323e600b84099a74dbcf9ad9066660830264d5d2b75",
+    "titik_25km": 0,
     "titik_5km": 0,
     "titik_hd": 0
    }
@@ -174,6 +218,17 @@
     "titik_25km": 2,
     "titik_5km": 0,
     "titik_hd": 0
+   },
+   "2026-11": {
+    "berkas": "laporan_bulanan/nyuai/2026-11.pdf",
+    "dibuat_utc": "2026-12-01T18:15Z",
+    "hari_tinggi_ekstrem": 0,
+    "hujan_mm": 617.4,
+    "kb": 137,
+    "sha256": "ea2d0f8ab2950837611c4d76d85a181d7b0b74420c5d29814124819312cc6c43",
+    "titik_25km": 1,
+    "titik_5km": 0,
+    "titik_hd": 0
    }
   },
   "pundjung": {
@@ -207,6 +262,17 @@
     "kb": 137,
     "sha256": "b21fc96aa56811b0e141f1b9eefe2916827a93c8909dee5595aad2d9f7c23087",
     "titik_25km": 3,
+    "titik_5km": 0,
+    "titik_hd": 0
+   },
+   "2026-11": {
+    "berkas": "laporan_bulanan/pundjung/2026-11.pdf",
+    "dibuat_utc": "2026-12-01T18:15Z",
+    "hari_tinggi_ekstrem": 0,
+    "hujan_mm": 492.5,
+    "kb": 126,
+    "sha256": "a21c7ff9992afd50c1b1ff93a4453834997e1054b00eab869712f3616634fa7f",
+    "titik_25km": 1,
     "titik_5km": 0,
     "titik_hd": 0
    }
