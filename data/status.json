@@ -1,5 +1,5 @@
 {
- "terakhir_cek_utc": "2026-12-01T23:38:54Z",
+ "terakhir_cek_utc": "2026-12-02T02:32:05Z",
  "titik_baru": 0,
  "arsip_tahunan_diperbarui": 0,
  "jumlah_catatan": 80578,
@@ -58,10 +58,10 @@
    "doi": "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Tue, 01 Dec 2026 22:43:29 GMT",
-   "ukuran_byte": 1822749,
-   "sha256": "bd78503c30e19982911345acfb2782596d7d39542b6e683bfdf2b98d9ab731a5",
-   "baris_total": 21737,
+   "last_modified": "Wed, 02 Dec 2026 01:43:35 GMT",
+   "ukuran_byte": 1823578,
+   "sha256": "e92da78b79aa92b6b55588b02d30ddfdff595f2284a36aeb28cfdfaf78c38b33",
+   "baris_total": 21747,
    "baris_di_kotak": 2
   },
   {
@@ -71,7 +71,7 @@
    "doi": "10.5067/VIIRS/VJ214IMG_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Tue, 01 Dec 2026 22:47:30 GMT",
+   "last_modified": "Wed, 02 Dec 2026 01:48:00 GMT",
    "ukuran_byte": 1724385,
    "sha256": "a2eddc3b8888ad7e31b3e719405eff80104eb80813b594af4c684660a4c9775e",
    "baris_total": 20560,
@@ -84,7 +84,7 @@
    "doi": "10.5067/FIRMS/MODIS/MCD14DL.NRT.0061",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Tue, 01 Dec 2026 22:51:42 GMT",
+   "last_modified": "Wed, 02 Dec 2026 01:51:45 GMT",
    "ukuran_byte": 260769,
    "sha256": "36cf5df628e21783218fcaab929b047296042a51babda6fcab04c44a049c06bf",
    "baris_total": 3388,
@@ -127,12 +127,6 @@
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-11-29T18:55:17Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-11-29T21:49:38Z",
     "baru": 0,
@@ -270,6 +264,12 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-12-02T02:32:05Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
@@ -277,7 +277,7 @@
   "latensi_n": 34,
   "arsip_terverifikasi": 48,
   "hari_cuaca": 9465,
-  "jumlah_pembaruan_tercatat": 329
+  "jumlah_pembaruan_tercatat": 330
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
