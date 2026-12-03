@@ -5,19 +5,19 @@
    "hd_nama": "Hutan Desa Nanga Lauk",
    "desa": "Nanga Lauk",
    "periode_terkini": [
-    "2026-08-28",
-    "2026-11-26"
+    "2026-09-04",
+    "2026-12-03"
    ],
    "periode_acuan": [
-    "2025-08-28",
-    "2025-11-26"
+    "2025-09-04",
+    "2025-12-03"
    ],
    "hutan_acuan_ha": 16828.6,
-   "dicek_utc": "2026-11-26T00:58:43Z",
-   "cerah_persen": 66,
+   "dicek_utc": "2026-12-03T00:39:40Z",
+   "cerah_persen": 59,
    "citra_terkini": [
-    "S2C_49NFA_20260830_1_L2A",
-    "S2C_49NFB_20260830_0_L2A",
+    "S2A_49NFA_20261130_0_L2A",
+    "S2A_49NFB_20261130_0_L2A",
     "S2B_49NFB_20261123_0_L2A",
     "S2C_49NFB_20260919_0_L2A"
    ],
@@ -28,10 +28,10 @@
     "S2C_49NFA_20250924_0_L2A"
    ],
    "tanggal_terkini": [
-    "2026-08-30",
-    "2026-08-30",
     "2026-09-19",
-    "2026-11-23"
+    "2026-11-23",
+    "2026-11-30",
+    "2026-11-30"
    ],
    "tanggal_acuan": [
     "2025-09-24",
@@ -40,7 +40,7 @@
     "2025-11-03"
    ],
    "status": "selesai",
-   "luas_berubah_ha": 0.88,
+   "luas_berubah_ha": 0.92,
    "luas_berubah_di_hd_ha": 0,
    "jumlah_petak": 1,
    "petak_baru": 0,
@@ -52,159 +52,18 @@
    "hd_nama": "Hutan Desa Batang Tau",
    "desa": "Sri Wangi",
    "periode_terkini": [
-    "2026-08-28",
-    "2026-11-26"
+    "2026-09-04",
+    "2026-12-03"
    ],
    "periode_acuan": [
-    "2025-08-28",
-    "2025-11-26"
+    "2025-09-04",
+    "2025-12-03"
    ],
    "hutan_acuan_ha": 5421.4,
-   "dicek_utc": "2026-11-26T00:58:53Z",
-   "cerah_persen": 90,
+   "dicek_utc": "2026-12-03T00:39:53Z",
+   "cerah_persen": 66,
    "citra_terkini": [
-    "S2C_49NFA_20260830_0_L2A",
-    "S2C_49NFA_20260830_1_L2A",
-    "S2B_49NFA_20261123_0_L2A",
-    "S2C_49NFA_20261009_0_L2A"
-   ],
-   "citra_acuan": [
-    "S2C_49NFA_20251103_0_L2A",
-    "S2C_49NFA_20250924_0_L2A",
-    "S2B_49NFA_20251108_0_L2A",
-    "S2B_49NFA_20250919_0_L2A"
-   ],
-   "tanggal_terkini": [
-    "2026-08-30",
-    "2026-08-30",
-    "2026-10-09",
-    "2026-11-23"
-   ],
-   "tanggal_acuan": [
-    "2025-09-19",
-    "2025-09-24",
-    "2025-11-03",
-    "2025-11-08"
-   ],
-   "status": "selesai",
-   "luas_berubah_ha": 18.08,
-   "luas_berubah_di_hd_ha": 0,
-   "jumlah_petak": 13,
-   "petak_baru": 0,
-   "luas_baru_ha": 0,
-   "luas_baru_di_hd_ha": 0
-  },
-  "nyuai": {
-   "lokasi": "nyuai",
-   "hd_nama": "Hutan Desa Nyuai Peningun",
-   "desa": "Nanga Jemah",
-   "periode_terkini": [
-    "2026-08-28",
-    "2026-11-26"
-   ],
-   "periode_acuan": [
-    "2025-08-28",
-    "2025-11-26"
-   ],
-   "hutan_acuan_ha": 37763.4,
-   "dicek_utc": "2026-11-26T00:59:04Z",
-   "cerah_persen": 82,
-   "citra_terkini": [
-    "S2C_49NFA_20260830_0_L2A",
-    "S2C_49NFA_20260830_1_L2A",
-    "S2B_49NFA_20261123_0_L2A",
-    "S2C_49NFA_20261009_0_L2A"
-   ],
-   "citra_acuan": [
-    "S2C_49NFA_20251103_0_L2A",
-    "S2C_49NFA_20250924_0_L2A",
-    "S2B_49NFA_20251108_0_L2A",
-    "S2B_49NFA_20250919_0_L2A"
-   ],
-   "tanggal_terkini": [
-    "2026-08-30",
-    "2026-08-30",
-    "2026-10-09",
-    "2026-11-23"
-   ],
-   "tanggal_acuan": [
-    "2025-09-19",
-    "2025-09-24",
-    "2025-11-03",
-    "2025-11-08"
-   ],
-   "status": "selesai",
-   "luas_berubah_ha": 12.32,
-   "luas_berubah_di_hd_ha": 0,
-   "jumlah_petak": 11,
-   "petak_baru": 0,
-   "luas_baru_ha": 0,
-   "luas_baru_di_hd_ha": 0
-  },
-  "pundjung": {
-   "lokasi": "pundjung",
-   "hd_nama": "Hutan Desa Pundjung Batara",
-   "desa": "Nanga Betung",
-   "periode_terkini": [
-    "2026-08-28",
-    "2026-11-26"
-   ],
-   "periode_acuan": [
-    "2025-08-28",
-    "2025-11-26"
-   ],
-   "hutan_acuan_ha": 5945.3,
-   "dicek_utc": "2026-11-26T00:59:15Z",
-   "cerah_persen": 77,
-   "citra_terkini": [
-    "S2C_49NFA_20260830_0_L2A",
-    "S2C_49NFA_20260830_1_L2A",
-    "S2B_49NFA_20261123_0_L2A",
-    "S2C_49NFA_20261009_0_L2A"
-   ],
-   "citra_acuan": [
-    "S2C_49NFA_20251103_0_L2A",
-    "S2C_49NFA_20250924_0_L2A",
-    "S2B_49NFA_20251108_0_L2A",
-    "S2B_49NFA_20250919_0_L2A"
-   ],
-   "tanggal_terkini": [
-    "2026-08-30",
-    "2026-08-30",
-    "2026-10-09",
-    "2026-11-23"
-   ],
-   "tanggal_acuan": [
-    "2025-09-19",
-    "2025-09-24",
-    "2025-11-03",
-    "2025-11-08"
-   ],
-   "status": "selesai",
-   "luas_berubah_ha": 10.24,
-   "luas_berubah_di_hd_ha": 0,
-   "jumlah_petak": 4,
-   "petak_baru": 0,
-   "luas_baru_ha": 0,
-   "luas_baru_di_hd_ha": 0
-  },
-  "bumilestari": {
-   "lokasi": "bumilestari",
-   "hd_nama": "Hutan Desa Bumi Lestari",
-   "desa": "Penepian Raya",
-   "periode_terkini": [
-    "2026-08-28",
-    "2026-11-26"
-   ],
-   "periode_acuan": [
-    "2025-08-28",
-    "2025-11-26"
-   ],
-   "hutan_acuan_ha": 8545.9,
-   "dicek_utc": "2026-11-26T00:59:20Z",
-   "cerah_persen": 78,
-   "citra_terkini": [
-    "S2C_49NFA_20260830_1_L2A",
+    "S2A_49NFA_20261130_0_L2A",
     "S2B_49NFA_20261123_0_L2A",
     "S2C_49NFA_20261009_0_L2A",
     "S2A_49NFA_20261110_0_L2A"
@@ -216,10 +75,10 @@
     "S2B_49NFA_20250919_0_L2A"
    ],
    "tanggal_terkini": [
-    "2026-08-30",
     "2026-10-09",
     "2026-11-10",
-    "2026-11-23"
+    "2026-11-23",
+    "2026-11-30"
    ],
    "tanggal_acuan": [
     "2025-09-19",
@@ -228,11 +87,152 @@
     "2025-11-08"
    ],
    "status": "selesai",
-   "luas_berubah_ha": 8.6,
-   "luas_berubah_di_hd_ha": 3.84,
-   "jumlah_petak": 7,
-   "petak_baru": 1,
-   "luas_baru_ha": 0.56,
+   "luas_berubah_ha": 3.04,
+   "luas_berubah_di_hd_ha": 0,
+   "jumlah_petak": 2,
+   "petak_baru": 2,
+   "luas_baru_ha": 3.04,
+   "luas_baru_di_hd_ha": 0
+  },
+  "nyuai": {
+   "lokasi": "nyuai",
+   "hd_nama": "Hutan Desa Nyuai Peningun",
+   "desa": "Nanga Jemah",
+   "periode_terkini": [
+    "2026-09-04",
+    "2026-12-03"
+   ],
+   "periode_acuan": [
+    "2025-09-04",
+    "2025-12-03"
+   ],
+   "hutan_acuan_ha": 37763.4,
+   "dicek_utc": "2026-12-03T00:40:07Z",
+   "cerah_persen": 57,
+   "citra_terkini": [
+    "S2A_49NFA_20261130_0_L2A",
+    "S2B_49NFA_20261123_0_L2A",
+    "S2C_49NFA_20261009_0_L2A",
+    "S2A_49NFA_20261110_0_L2A"
+   ],
+   "citra_acuan": [
+    "S2C_49NFA_20251103_0_L2A",
+    "S2C_49NFA_20250924_0_L2A",
+    "S2B_49NFA_20251108_0_L2A",
+    "S2B_49NFA_20250919_0_L2A"
+   ],
+   "tanggal_terkini": [
+    "2026-10-09",
+    "2026-11-10",
+    "2026-11-23",
+    "2026-11-30"
+   ],
+   "tanggal_acuan": [
+    "2025-09-19",
+    "2025-09-24",
+    "2025-11-03",
+    "2025-11-08"
+   ],
+   "status": "selesai",
+   "luas_berubah_ha": 76.96,
+   "luas_berubah_di_hd_ha": 1.24,
+   "jumlah_petak": 29,
+   "petak_baru": 29,
+   "luas_baru_ha": 76.96,
+   "luas_baru_di_hd_ha": 1.24
+  },
+  "pundjung": {
+   "lokasi": "pundjung",
+   "hd_nama": "Hutan Desa Pundjung Batara",
+   "desa": "Nanga Betung",
+   "periode_terkini": [
+    "2026-09-04",
+    "2026-12-03"
+   ],
+   "periode_acuan": [
+    "2025-09-04",
+    "2025-12-03"
+   ],
+   "hutan_acuan_ha": 5945.3,
+   "dicek_utc": "2026-12-03T00:40:22Z",
+   "cerah_persen": 50,
+   "citra_terkini": [
+    "S2A_49NFA_20261130_0_L2A",
+    "S2B_49NFA_20261123_0_L2A",
+    "S2C_49NFA_20261009_0_L2A",
+    "S2A_49NFA_20261110_0_L2A"
+   ],
+   "citra_acuan": [
+    "S2C_49NFA_20251103_0_L2A",
+    "S2C_49NFA_20250924_0_L2A",
+    "S2B_49NFA_20251108_0_L2A",
+    "S2B_49NFA_20250919_0_L2A"
+   ],
+   "tanggal_terkini": [
+    "2026-10-09",
+    "2026-11-10",
+    "2026-11-23",
+    "2026-11-30"
+   ],
+   "tanggal_acuan": [
+    "2025-09-19",
+    "2025-09-24",
+    "2025-11-03",
+    "2025-11-08"
+   ],
+   "status": "selesai",
+   "luas_berubah_ha": 3.16,
+   "luas_berubah_di_hd_ha": 1.44,
+   "jumlah_petak": 3,
+   "petak_baru": 3,
+   "luas_baru_ha": 3.16,
+   "luas_baru_di_hd_ha": 1.44
+  },
+  "bumilestari": {
+   "lokasi": "bumilestari",
+   "hd_nama": "Hutan Desa Bumi Lestari",
+   "desa": "Penepian Raya",
+   "periode_terkini": [
+    "2026-09-04",
+    "2026-12-03"
+   ],
+   "periode_acuan": [
+    "2025-09-04",
+    "2025-12-03"
+   ],
+   "hutan_acuan_ha": 8545.9,
+   "dicek_utc": "2026-12-03T00:40:29Z",
+   "cerah_persen": 63,
+   "citra_terkini": [
+    "S2A_49NFA_20261130_0_L2A",
+    "S2B_49NFA_20261123_0_L2A",
+    "S2C_49NFA_20261009_0_L2A",
+    "S2A_49NFA_20261110_0_L2A"
+   ],
+   "citra_acuan": [
+    "S2C_49NFA_20251103_0_L2A",
+    "S2C_49NFA_20250924_0_L2A",
+    "S2B_49NFA_20251108_0_L2A",
+    "S2B_49NFA_20250919_0_L2A"
+   ],
+   "tanggal_terkini": [
+    "2026-10-09",
+    "2026-11-10",
+    "2026-11-23",
+    "2026-11-30"
+   ],
+   "tanggal_acuan": [
+    "2025-09-19",
+    "2025-09-24",
+    "2025-11-03",
+    "2025-11-08"
+   ],
+   "status": "selesai",
+   "luas_berubah_ha": 4.08,
+   "luas_berubah_di_hd_ha": 0,
+   "jumlah_petak": 4,
+   "petak_baru": 3,
+   "luas_baru_ha": 3.52,
    "luas_baru_di_hd_ha": 0
   },
   "bukitbelang": {
@@ -240,21 +240,21 @@
    "hd_nama": "Hutan Desa Bukit Belang",
    "desa": "Tanjung",
    "periode_terkini": [
-    "2026-08-28",
-    "2026-11-26"
+    "2026-09-04",
+    "2026-12-03"
    ],
    "periode_acuan": [
-    "2025-08-28",
-    "2025-11-26"
+    "2025-09-04",
+    "2025-12-03"
    ],
    "hutan_acuan_ha": 28791.7,
-   "dicek_utc": "2026-11-26T00:59:26Z",
-   "cerah_persen": 88,
+   "dicek_utc": "2026-12-03T00:40:36Z",
+   "cerah_persen": 57,
    "citra_terkini": [
-    "S2C_49NGA_20260830_0_L2A",
-    "S2C_49NGA_20260830_1_L2A",
+    "S2A_49NGA_20261130_0_L2A",
     "S2B_49NGA_20261123_0_L2A",
-    "S2C_49NGA_20260929_0_L2A"
+    "S2C_49NGA_20260929_0_L2A",
+    "S2B_49NGA_20260924_1_L2A"
    ],
    "citra_acuan": [
     "S2C_49NGA_20250924_0_L2A",
@@ -263,10 +263,10 @@
     "S2B_49NGA_20250919_0_L2A"
    ],
    "tanggal_terkini": [
-    "2026-08-30",
-    "2026-08-30",
+    "2026-09-24",
     "2026-09-29",
-    "2026-11-23"
+    "2026-11-23",
+    "2026-11-30"
    ],
    "tanggal_acuan": [
     "2025-09-19",
@@ -275,14 +275,14 @@
     "2025-11-08"
    ],
    "status": "selesai",
-   "luas_berubah_ha": 8.8,
-   "luas_berubah_di_hd_ha": 0.76,
-   "jumlah_petak": 10,
-   "petak_baru": 0,
-   "luas_baru_ha": 0,
-   "luas_baru_di_hd_ha": 0
+   "luas_berubah_ha": 517.32,
+   "luas_berubah_di_hd_ha": 88.48,
+   "jumlah_petak": 58,
+   "petak_baru": 57,
+   "luas_baru_ha": 461.64,
+   "luas_baru_di_hd_ha": 88.48
   }
  },
  "metode": "Peringatan kehilangan tutupan hutan terbaru (Sentinel-2) – Pantau Rimbak PRCF\n============================================================================\nUntuk setiap lokasi (Hutan Desa + desa + radius 1 km), SEPEKAN SEKALI (jendela bergulir 90 hari):\n  * Hutan acuan = tutupan tajuk 2000 >= 30% dan BELUM hilang s.d. 2025 (Hansen/UMD GFC v1.13).\n  * Citra Sentinel-2 L2A (ESA Copernicus, Earth Search AWS): TERKINI = 90 hari terakhir,\n    ACUAN = 90 hari yang sama tahun lalu (musim sama, mengurangi efek musiman).\n  * Piksel berubah bila, di >= 2 citra terkini (atau 1 bila hanya 1 yang cerah):\n      NBR turun >= 0,27 dan SWIR2 naik >= 0,02 (pembukaan/kerusakan tajuk; bayangan & air tidak lolos),\n    serta NBR terkini <= 0,30 (tajuk benar-benar terbuka). Petak >= 0,5 ha.\n  * Wilayah cerah < 50% → ditandai \"tertutup awan\".\nHasil adalah INDIKASI perubahan tutupan dari citra 20 m (pembukaan lahan, tebangan, kebakaran,\nlongsor, dll.) dan memerlukan verifikasi lapangan.\nPetak yang tidak bersinggungan dengan petak pemeriksaan sebelumnya ditandai \"baru\" (dengan tanggal pertama terdeteksi);\nhanya petak baru yang memicu notifikasi (scripts/peringatan.py), jadi satu bukaan tidak dilaporkan berulang selama 90 hari.\nKeluaran: data/hutan/peringatan.json, data/hutan/peringatan.geojson",
- "diperbarui_utc": "2026-12-02T21:38:50Z"
+ "diperbarui_utc": "2026-12-03T00:40:52Z"
 }
