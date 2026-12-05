@@ -632,6 +632,13 @@ def jalankan(mod, fn="main", *args):
     m = importlib.import_module(mod); m = importlib.reload(m)
     return getattr(m, fn)(*args)
 
+def _asal(e):
+    """Host + 2 segmen jalur dari URL yang gagal (tanpa parameter/lokasi pengguna) – untuk log publik."""
+    try:
+        from urllib.parse import urlparse
+        u = urlparse(getattr(e, "url", None) or getattr(e, "filename", "") or ""); return (u.netloc + "/".join(u.path.split("/")[:3])) if u.netloc else ""
+    except Exception: return ""
+
 # ---------------------------------------------------------------- paket lama: dari server (bila mendukung) atau cache Actions terenkripsi
 _SRV = {}
 def server_baca_dinamis():
@@ -691,7 +698,7 @@ def satu(W, tmp_ubin, no):
         except Exception as e: bks, bks_geo = lama.get("bekas_s2"), lama.get("bekas_s2_geo"); LOG(no, "bekas S2 gagal:", type(e).__name__)
         if hutan_r: jl("hutan/peringatan.json", {"lokasi": {sid: hutan_r}})
         try: radar_r, radar_geo = radar_wilayah(geom, site, cache, lama)
-        except Exception as e: radar_r, radar_geo = lama.get("radar"), lama.get("radar_geo"); LOG(no, "radar gagal:", type(e).__name__, getattr(e, "code", ""), *([str(e)[:160]] if UJI else []))
+        except Exception as e: radar_r, radar_geo = lama.get("radar"), lama.get("radar_geo"); LOG(no, "radar gagal:", type(e).__name__, getattr(e, "code", ""), _asal(e), *([str(e)[:160]] if UJI else []))
         try: peta_th = peta_tahunan(geom, site, cache, lama)
         except Exception as e: peta_th = lama.get("peta_tahunan"); LOG(no, "peta tahunan gagal:", type(e).__name__)
         profil = {}
@@ -702,7 +709,7 @@ def satu(W, tmp_ubin, no):
             if lp.get(k) and (site.get("luas_ha") or 0) <= S2_BATAS_HA: profil[k] = lp[k]; continue
             if (site.get("luas_ha") or 0) > S2_BATAS_HA: continue
             try: profil[k] = fn(geom)
-            except Exception as e: LOG(no, k, "gagal:", type(e).__name__, getattr(e, "code", ""), *([str(e)[:120]] if UJI else []))
+            except Exception as e: LOG(no, k, "gagal:", type(e).__name__, getattr(e, "code", ""), _asal(e), *([str(e)[:120]] if UJI else []))
         jl(f"titik/{KINI.year}.json", {"tahun": KINI.year, "lokasi": [sid], "titik": kini})
         batas14 = (KINI - dt.timedelta(days=14)).isoformat()
         jl("hotspots.json", {"lokasi": [sid], "titik": [t for t in kini if t["d"] >= batas14], "diperbarui_utc": NOW.strftime("%Y-%m-%dT%H:%M:%SZ")})
