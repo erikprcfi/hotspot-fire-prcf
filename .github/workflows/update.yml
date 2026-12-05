@@ -58,15 +58,31 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python scripts/asap.py
+      - name: Pulihkan paket wilayah SHP sebelumnya (cache terenkripsi)
+        if: github.event_name != 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wilayah_cache
+          key: wilayah-paket-${{ github.run_id }}
+          restore-keys: |
+            wilayah-paket-
       - name: Analisis otomatis wilayah SHP pengguna (semua fitur, data disimpan di server – tidak di repo)
         if: github.event_name != 'push'
         continue-on-error: true
         timeout-minutes: 40
         env:
+          WILAYAH_CACHE: /tmp/wilayah_cache   # paket lama terenkripsi (Fernet, kunci dari ANALISIS_KEY); nama berkas = hash
           ANALISIS_KEY: ${{ secrets.ANALISIS_KEY }}
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
           AKUN_URL: https://script.google.com/macros/s/AKfycbxlGnyedmPby29Fu_UFnJR_sW2GPQ-RuaV7LWcqfAU3X0VOrVvN4xahwLWH6nsTYiph/exec
         run: pip install -q reportlab==4.2.5 matplotlib==3.9.2 cryptography && python scripts/wilayah_umum.py
+      - name: Simpan paket wilayah SHP (cache terenkripsi)
+        if: always() && github.event_name != 'push'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/wilayah_cache
+          key: wilayah-paket-${{ github.run_id }}
       - name: Peringatan dini otomatis (notifikasi HP & email)
         if: github.event_name != 'push'
         continue-on-error: true

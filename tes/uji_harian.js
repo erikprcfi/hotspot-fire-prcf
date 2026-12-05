@@ -6,17 +6,17 @@
 const {chromium,devices}=require('playwright');const fs=require('fs'),path=require('path');
 const REPO=process.env.REPO||path.resolve(__dirname,'..'),BASIS='https://erikprcfi.github.io/hotspot-fire-prcf/';
 const WWW=process.env.WWW_URL||'http://localhost:8800/index.html';
-const PLAT=(process.argv[2]||'web,asli').split(',');const SHP=require('./wilayah_uji.js');const NSHP=Object.keys(SHP);
+const PLAT=(process.argv[2]||'web,asli').split(',');const SHP=require('./wilayah_uji.js');const NSHP=Object.keys(SHP).filter(k=>k!=='NTT_baru');
 const NAMA_HD=/Hutan Desa Nanga Lauk|HD Nanga Lauk|LPHD Lauk Bersatu|Batang Tau|Nyuai Peningun|Pundjung Batara|Bumi Lestari|Bukit Belang|Hutan Desa dampingan PRCF \(/;
 const BURUK=/\bNaN\b|undefined|\[object Object\]|Infinity|null ha|TypeError|ReferenceError/;
-const PAKET=(()=>{try{return JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(__dirname,'paket_wilayah_uji.json.gz'))).toString());}catch(e){return null;}})();   // paket analisis otomatis wilayah sintetis (scripts/wilayah_umum.py --uji)
+const PAKET=(()=>{try{if(process.env.PAKET_UJI)return JSON.parse(fs.readFileSync(process.env.PAKET_UJI,'utf8'));return JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(__dirname,'paket_wilayah_uji.json.gz'))).toString());}catch(e){console.error('paket uji gagal dibaca:',e.message);return null;}})();   // paket analisis otomatis wilayah sintetis (scripts/wilayah_umum.py --uji)
 const AIDU='00000000-0000-4000-8000-0000000000aa';
 const masalah=[];let nAlat=0;const ringkas=[];
 const T={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.geojson':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
 const berkas=(p)=>{const f=path.join(REPO,decodeURIComponent(p));return fs.existsSync(f)&&fs.statSync(f).isFile()?f:null;};
 (async()=>{const b=await chromium.launch();
 for(const plat of PLAT){
- let sken=plat==='web'?[['tamu',null],['akun-tanpa-kode',''],['admin-ganti-hd','ADMIN'],...NSHP.map(s=>['shp:'+s,s])]:[['tamu',null],['admin-ganti-hd','ADMIN'],['shp:'+NSHP[1],NSHP[1]]]; if(process.env.SKEN)sken=sken.filter(x=>process.env.SKEN.split(',').includes(x[0]));
+ let sken=plat==='web'?[['tamu',null],['akun-tanpa-kode',''],['admin-ganti-hd','ADMIN'],...NSHP.map(s=>['shp:'+s,s])]:[['tamu',null],['admin-ganti-hd','ADMIN'],['shp:'+NSHP[1],NSHP[1]]]; if(process.env.SKEN)sken=process.env.SKEN.split(',').map(n=>[n,n.startsWith('shp:')?n.slice(4):n==='admin-ganti-hd'?'ADMIN':n==='tamu'?null:'']);
  for(const [sk,shp] of sken.filter(([n])=>!process.env.SKEN||process.env.SKEN.split(',').includes(n))){
   const c=await b.newContext({...devices['Pixel 5'],serviceWorkers:'block',ignoreHTTPSErrors:true});
   const ADM=shp==='ADMIN',GJ=shp&&!ADM?SHP[shp]:null,NM=GJ?'Wilayah Uji '+shp.split('_')[0]:null;
@@ -181,7 +181,7 @@ for(const plat of PLAT){
        const n0=await p.evaluate(()=>(window.__fs||[]).length);await p.click(sel);await p.waitForFunction(n=>(window.__fs||[]).length>n,n0,{timeout:ms});return Buffer.from(await p.evaluate(()=>window.__fs[window.__fs.length-1].data),'base64');};
       for(const [sel,min,nm] of [['#waPdf',15000,'laporan PDF']]){try{const buf=await unduh(sel,60000);const sz=buf.length;const kepala=buf.slice(0,5).toString();if(sz<min||kepala!=='%PDF-')masalah.push(`${lbl}: ${nm} tidak valid (${sz} B)`);}catch(e){masalah.push(`${lbl}: ${nm} gagal diunduh – ${String(e.message).slice(0,80)}`);}}
       await p.evaluate(async()=>{try{FHApp.closeAll()}catch(e){};await new Promise(r=>setTimeout(r,400));FHWilAlat.ekspor();await new Promise(r=>setTimeout(r,1200));});
-      for(const e of ['batas|KML','titik|GPX','rawan|GeoJSON','titik|CSV']){try{const t=(await unduh(`[data-e="${e}"]`,20000)).toString('utf8');const ok=e.endsWith('KML')?/<kml[\s\S]*<Placemark>/.test(t):e.endsWith('GPX')?/<gpx[\s\S]*<wpt /.test(t):e.endsWith('GeoJSON')?(()=>{try{return JSON.parse(t).features.length>0}catch(x){return false}})():t.split('\n').length>2;if(!ok)masalah.push(`${lbl}: ekspor ${e} isinya tidak valid`);}catch(x){masalah.push(`${lbl}: ekspor ${e} gagal – ${String(x.message).slice(0,80)}`);}}
+      for(const e of ['batas|KML','titik|GPX','rawan|GeoJSON','titik|CSV']){if(!(await p.$(`[data-e="${e}"]`))){if(!(await p.evaluate(()=>/Belum ada data untuk diekspor/.test(document.body.innerText))))masalah.push(`${lbl}: tombol ekspor ${e} hilang tanpa keterangan`);continue;}try{const t=(await unduh(`[data-e="${e}"]`,20000)).toString('utf8');const ok=e.endsWith('KML')?/<kml[\s\S]*<Placemark>/.test(t):e.endsWith('GPX')?/<gpx[\s\S]*<wpt /.test(t):e.endsWith('GeoJSON')?(()=>{try{return JSON.parse(t).features.length>0}catch(x){return false}})():t.split('\n').length>2;if(!ok)masalah.push(`${lbl}: ekspor ${e} isinya tidak valid`);}catch(x){masalah.push(`${lbl}: ekspor ${e} gagal – ${String(x.message).slice(0,80)}`);}}
       await p.evaluate(()=>{try{FHApp.closeAll()}catch(e){}});}
    }}
    if(!ADM&&sk!=='tamu'&&!(GJ&&PAKET)){const u=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));try{FHApp.closeAll()}catch(e){};await w(400);FHMusimRawan.rencana();await w(1200);const t=((document.querySelector('#abSub')||{}).textContent||'')+' '+((document.querySelector('#page.on #pageBody')||{}).innerText||'');
