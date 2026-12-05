@@ -1,5 +1,5 @@
 {
- "terakhir_cek_utc": "2026-12-05T15:23:14Z",
+ "terakhir_cek_utc": "2026-12-05T15:30:38Z",
  "titik_baru": 0,
  "arsip_tahunan_diperbarui": 0,
  "jumlah_catatan": 80582,
@@ -127,12 +127,6 @@
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-12-03T14:50:50Z",
-    "baru": 1,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-12-03T17:19:22Z",
     "baru": 0,
@@ -270,6 +264,12 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-12-05T15:30:38Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
@@ -277,7 +277,7 @@
   "latensi_n": 38,
   "arsip_terverifikasi": 48,
   "hari_cuaca": 9469,
-  "jumlah_pembaruan_tercatat": 367
+  "jumlah_pembaruan_tercatat": 368
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
