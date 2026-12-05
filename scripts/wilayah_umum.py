@@ -15,7 +15,7 @@ Tiap putaran (GitHub Actions, tiap ± 3 jam):
  4. Paket hasil + cache (agar putaran berikutnya hemat) dikirim ke server: berkas <ID analisis>_dinamis.json, hanya dapat dibaca
     pemilik wilayah & anggota ruang kerjanya.
 """
-import contextlib, io, os, sys, io, csv, json, math, time, shutil, hashlib, tempfile, datetime as dt, urllib.request, subprocess, importlib
+import contextlib, io, os, sys, io, csv, json, math, time, shutil, hashlib, tempfile, datetime as dt, urllib.request, subprocess, importlib, base64, gzip
 import numpy as np
 os.environ["CPL_VSIL_CURL_ALLOWED_EXTENSIONS"] = ".tif,.tiff"   # Sentinel-1 RTC berakhiran .tiff
 
@@ -300,7 +300,24 @@ def bekas_s2_wilayah(site, titik, cache, lama, tmp):
         for g, v, ha, _ in polys:
             geo.append({"type": "Feature", "geometry": g, "properties": {"musim": wid, "awal_api": w["awal"], "akhir_api": w["akhir"], "keparahan": ["", "rendah–sedang", "sedang–tinggi", "tinggi"][v], "luas_ha": ha,
                         "metode": "Sentinel-2: dNBR >= 0,27 (Key & Benson 2006), SWIR2 naik >= 0,02, NBR sesudah <= 0,20 di >= 2 citra, <= 1 km dari NASA FIRMS, >= 0,5 ha"}})
-    return {"musim": idx, "metode": "Sentinel-2 L2A (Element 84 Earth Search): dNBR pra/pasca musim api, 20 m"}, {"type": "FeatureCollection", "features": geo}
+    luas_dalam(site, idx, geo)
+    return {"musim": idx, "metode": "Sentinel-2 L2A (Element 84 Earth Search): dNBR pra/pasca musim api, 20 m", "cakupan": "wilayah + 5 km"}, {"type": "FeatureCollection", "features": geo}
+
+def luas_dalam(site, idx, geo):
+    """Luas bekas terbakar DI DALAM batas wilayah per musim (poligon dihitung di wilayah + 5 km). Geodesik WGS84; tanpa analisis citra ulang."""
+    try:
+        from shapely.geometry import shape
+        from shapely.ops import unary_union
+        from pyproj import Geod
+        G = Geod(ellps="WGS84"); W = unary_union([shape(f["geometry"]) for f in site["hd"]["features"]]).buffer(0)
+        if not geo: return   # poligon tidak tersedia (dibuang karena paket terlalu besar) → nilai lama dipertahankan
+        for wid, r in idx.items():
+            if r.get("status") != "selesai": continue
+            P = [shape(f["geometry"]) for f in geo if f["properties"].get("musim") == wid]
+            if not P and (r.get("luas_ha") or 0) > 0: continue   # poligon musim ini tidak ada di paket → jangan timpa jadi 0
+            x = unary_union([g.buffer(0).intersection(W) for g in P if g.intersects(W)]) if P else None
+            r["luas_dalam_ha"] = round(abs(G.geometry_area_perimeter(x)[0]) / 1e4, 2) if x is not None and not x.is_empty else 0.0
+    except Exception as e: LOG("luas dalam wilayah gagal:", type(e).__name__)
 
 # ---------------------------------------------------------------- peta tahunan unduhan: hutan 2000 & kehilangan tutupan pohon per tahun (Hansen GFC, 30 m)
 def peta_tahunan(geom, site, cache, lama):
@@ -364,7 +381,11 @@ def mpc_token(col):
     return t[0]
 def mpc_items(col, bbox):
     req = urllib.request.Request("https://planetarycomputer.microsoft.com/api/stac/v1/search", data=json.dumps({"collections": [col], "bbox": list(bbox), "limit": 50}).encode(), headers=dict(UA, **{"Content-Type": "application/json"}))
-    return json.loads(urllib.request.urlopen(req, timeout=90).read())["features"]
+    for k in range(4):
+        try: return json.loads(urllib.request.urlopen(req, timeout=90).read())["features"]
+        except Exception as e:
+            if k == 3 or getattr(e, "code", 0) in (400, 401, 403, 404): raise
+            time.sleep(8 * (k + 1))
 def grid(geom, r):
     from rasterio.transform import from_origin
     from rasterio import features
@@ -611,13 +632,41 @@ def jalankan(mod, fn="main", *args):
     m = importlib.import_module(mod); m = importlib.reload(m)
     return getattr(m, fn)(*args)
 
+# ---------------------------------------------------------------- paket lama: dari server (bila mendukung) atau cache Actions terenkripsi
+_SRV = {}
+def server_baca_dinamis():
+    """Apakah server Apps Script punya jalur baca paket (?pekerja=…&dinamis=…)? Diuji dengan kunci SALAH (tanpa efek samping):
+    server yang mendukung menjawab {"ok": false}; server lama meneruskannya ke antrean_ ({"ok": false, "galat": "akses ditolak"}) –
+    dengan kunci benar, server lama justru MENGAMBIL tugas antrean analisis SHP, jadi jalur itu tidak boleh dipanggil."""
+    if "ok" not in _SRV:
+        try: _SRV["ok"] = json.loads(http(akun_url() + "?pekerja=uji-tanpa-akses&dinamis=00000000-0000-4000-8000-000000000000", timeout=60)) == {"ok": False}
+        except Exception: _SRV["ok"] = False
+        LOG("server mendukung baca paket:", "ya" if _SRV["ok"] else "tidak – memakai cache Actions terenkripsi")
+    return _SRV["ok"]
+CACHE_DIR = os.environ.get("WILAYAH_CACHE", "")
+def _fernet():
+    from cryptography.fernet import Fernet
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(("pantau-rimbak-wilayah|" + KUNCI).encode()).digest()))
+def _cache_path(aid): return os.path.join(CACHE_DIR, hashlib.sha256((KUNCI + "|" + str(aid).lower()).encode()).hexdigest()[:24] + ".bin")
+def cache_baca(aid):
+    if not (CACHE_DIR and KUNCI) or not os.path.exists(_cache_path(aid)): return {}
+    try: return json.loads(gzip.decompress(_fernet().decrypt(open(_cache_path(aid), "rb").read())))
+    except Exception as e: LOG("cache paket tidak terbaca:", type(e).__name__); return {}
+def cache_tulis(aid, s):
+    if not (CACHE_DIR and KUNCI): return
+    try: os.makedirs(CACHE_DIR, exist_ok=True); open(_cache_path(aid), "wb").write(_fernet().encrypt(gzip.compress(s.encode())))
+    except Exception as e: LOG("cache paket tidak tersimpan:", type(e).__name__)
+
 def satu(W, tmp_ubin, no):
     site, geom, (ke, gm) = lokasi_dari(W); sid = site["id"]
     lama = {}
     if UJI: lama = json.load(open(UJI_OUT)) if os.path.exists(UJI_OUT) else {}
     else:
-        try: lama = json.loads(http(akun_url() + f"?pekerja={KUNCI}&dinamis={W['aid']}", timeout=120)).get("data") or {}
-        except Exception as e: LOG(no, "paket lama tidak terbaca")
+        if server_baca_dinamis():
+            try: lama = json.loads(http(akun_url() + f"?pekerja={KUNCI}&dinamis={W['aid']}", timeout=120)).get("data") or {}
+            except Exception as e: LOG(no, "paket lama tidak terbaca")
+        if not lama: lama = cache_baca(W["aid"])
+        LOG(no, "paket lama:", "ada" if lama else "tidak ada", "· cache", len(lama.get("_cache") or {}), "kunci")
     cache = lama.get("_cache") or {}
     D = tempfile.mkdtemp(prefix="pr_"); os.environ["PR_DATA"] = D
     try:
@@ -642,7 +691,7 @@ def satu(W, tmp_ubin, no):
         except Exception as e: bks, bks_geo = lama.get("bekas_s2"), lama.get("bekas_s2_geo"); LOG(no, "bekas S2 gagal:", type(e).__name__)
         if hutan_r: jl("hutan/peringatan.json", {"lokasi": {sid: hutan_r}})
         try: radar_r, radar_geo = radar_wilayah(geom, site, cache, lama)
-        except Exception as e: radar_r, radar_geo = lama.get("radar"), lama.get("radar_geo"); LOG(no, "radar gagal:", type(e).__name__, *([str(e)[:160]] if UJI else []))
+        except Exception as e: radar_r, radar_geo = lama.get("radar"), lama.get("radar_geo"); LOG(no, "radar gagal:", type(e).__name__, getattr(e, "code", ""), *([str(e)[:160]] if UJI else []))
         try: peta_th = peta_tahunan(geom, site, cache, lama)
         except Exception as e: peta_th = lama.get("peta_tahunan"); LOG(no, "peta tahunan gagal:", type(e).__name__)
         profil = {}
@@ -653,7 +702,7 @@ def satu(W, tmp_ubin, no):
             if lp.get(k) and (site.get("luas_ha") or 0) <= S2_BATAS_HA: profil[k] = lp[k]; continue
             if (site.get("luas_ha") or 0) > S2_BATAS_HA: continue
             try: profil[k] = fn(geom)
-            except Exception as e: LOG(no, k, "gagal:", type(e).__name__, *([str(e)[:120]] if UJI else []))
+            except Exception as e: LOG(no, k, "gagal:", type(e).__name__, getattr(e, "code", ""), *([str(e)[:120]] if UJI else []))
         jl(f"titik/{KINI.year}.json", {"tahun": KINI.year, "lokasi": [sid], "titik": kini})
         batas14 = (KINI - dt.timedelta(days=14)).isoformat()
         jl("hotspots.json", {"lokasi": [sid], "titik": [t for t in kini if t["d"] >= batas14], "diperbarui_utc": NOW.strftime("%Y-%m-%dT%H:%M:%SZ")})
@@ -729,6 +778,7 @@ def satu(W, tmp_ubin, no):
             paket["bekas_s2_geo"] = None; paket["hutan_geo"] = None; paket["radar_geo"] = None; s = json.dumps(paket, ensure_ascii=False, separators=(",", ":"))
         if len(s) > 4.4e6 and paket.get("peta_tahunan"):
             paket["peta_tahunan"] = dict(paket["peta_tahunan"], kehilangan_geojson=None); s = json.dumps(paket, ensure_ascii=False, separators=(",", ":"))
+        if not UJI: cache_tulis(W["aid"], s)
         if UJI: open(UJI_OUT, "w").write(s); r = {"disimpan": 1}
         else: r = json.loads(http(akun_url(), {"kunci": "fh-prcf-2026-akun", "aksi": "pekerja_dinamis", "kunci_pekerja": KUNCI, "data": [{"aid": W["aid"], "data": paket}]}, timeout=180))
         LOG(no, "selesai", {k: ("ok" if v else "gagal") for k, v in hasil_langkah.items()}, f"{len(s) / 1e6:.2f} MB", "tersimpan" if r.get("disimpan") else "TIDAK tersimpan")

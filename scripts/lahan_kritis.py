@@ -18,10 +18,16 @@ NAMA = {v: k for k, v in KELAS.items()}
 HUTAN = {2001, 2002, 2004, 20041, 2005, 20051, 2006}
 SUMBER = "Peta Lahan Kritis Kabupaten Kapuas Hulu 2022 (kelas: Tidak Kritis, Potensial Kritis, Agak Kritis, Kritis, Sangat Kritis; atribut BPDAS)"
 
-def _utm():
+def _epsg_utm(geom=None):
+    """Zona UTM sesuai letak area (Indonesia: zona 46–54, utara/selatan); tanpa geom → 49N (Kapuas Hulu)."""
+    if geom is None or geom.is_empty: return 32649
+    c = geom.centroid; z = min(60, max(1, int((c.x + 180) // 6) + 1))
+    return (32600 if c.y >= 0 else 32700) + z
+
+def _utm(geom=None):
     import shapely
     from pyproj import Transformer
-    TR = Transformer.from_crs(4326, 32649, always_xy=True)
+    TR = Transformer.from_crs(4326, _epsg_utm(geom), always_xy=True)
     return lambda g: shapely.transform(g, lambda c: np.column_stack(TR.transform(c[:, 0], c[:, 1])))
 
 def impor(src, tahun):
@@ -60,21 +66,90 @@ def muat(bbox=None):
     if bbox is None: return y, L
     return y, [L[i] for i in T.query(box(*bbox))]
 
+SP_URL = "https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/49/query"
+SP_SUMBER = ("Peta Lahan Kritis nasional skala 1:50.000 – Direktorat Jenderal Pengelolaan DAS dan Rehabilitasi Hutan, KLHK "
+             "(kelas: Tidak Kritis, Potensial Kritis, Agak Kritis, Kritis, Sangat Kritis; atribut BPDAS), melalui Kebijakan Satu Peta – BIG")
+SP_PIKSEL = 0.0001                  # ± 11 m – cukup untuk peta skala 1:50.000
+SP_WARNA = {1: (79, 0, 0), 2: (168, 82, 0), 3: (205, 137, 102), 4: (245, 202, 122), 5: (255, 255, 190)}   # simbologi resmi lapisan 49
+
+def _sp(url, q, timeout=120, mentah=False):
+    import urllib.request, urllib.parse, time
+    for k in range(3):
+        try:
+            b = urllib.request.urlopen(urllib.request.Request(url + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "PantauRimbak/1.0"}), timeout=timeout).read()
+            return b if mentah else json.loads(b)
+        except Exception:
+            if k == 2: raise
+            time.sleep(3 * (k + 1))
+
+def muat_satupeta(geom):
+    """→ [(geom, kode, bpdas)] dari Peta Lahan Kritis nasional (Satu Peta BIG) di dalam area; [] bila tidak terjangkau.
+    Poligon sumbernya bisa sangat besar (puluhan MB per poligon), jadi peta diambil sebagai citra simbologi resmi (MapServer/export,
+    piksel ± 11 m, per petak ≤ 2048 px), warna dicocokkan ke kelas, lalu divektorkan kembali di dalam batas area."""
+    import io
+    from PIL import Image
+    from rasterio import features
+    from rasterio.transform import from_origin
+    from shapely.geometry import shape
+    base = SP_URL.rsplit("/", 2)[0]
+    try:
+        bp = _sp(SP_URL, {"geometry": ",".join(map(str, geom.bounds)), "geometryType": "esriGeometryEnvelope", "inSR": "4326", "spatialRel": "esriSpatialRelIntersects",
+                          "outFields": "bpdas", "returnGeometry": "false", "returnDistinctValues": "true", "f": "json"}, 60)
+        if "error" in bp: raise RuntimeError(bp["error"])
+        bpdas = sorted({str((f.get("attributes") or {}).get("bpdas") or "").strip() for f in bp.get("features", [])} - {""})
+        if not bp.get("features"): return []
+        W, S, E, N = geom.bounds; T = 2048 * SP_PIKSEL; L = []
+        cw = np.array(list(SP_WARNA.values()), dtype=float); kk = list(SP_WARNA.keys())
+        y = N
+        while y > S:
+            x = W
+            while x < E:
+                x1, y0 = min(E, x + T), max(S, y - T)
+                w, h = max(1, int(round((x1 - x) / SP_PIKSEL))), max(1, int(round((y - y0) / SP_PIKSEL)))
+                j = _sp(base + "/export", {"bbox": f"{x},{y0},{x1},{y}", "bboxSR": "4326", "imageSR": "4326", "size": f"{w},{h}", "layers": "show:49",
+                                           "format": "png32", "transparent": "true", "dpi": "96", "f": "json"}, 120)
+                ex = j["extent"]; im = np.asarray(Image.open(io.BytesIO(_sp(j["href"], {}, 180, True))).convert("RGBA"))
+                tr = from_origin(ex["xmin"], ex["ymax"], (ex["xmax"] - ex["xmin"]) / im.shape[1], (ex["ymax"] - ex["ymin"]) / im.shape[0])
+                rgb = im[..., :3].astype("float32"); dmin = np.full(im.shape[:2], np.inf, "float32"); kls = np.zeros(im.shape[:2], "uint8")
+                for kode, c in zip(kk, cw):
+                    dk = ((rgb - np.asarray(c, "float32")) ** 2).sum(-1); lebih = dk < dmin; kls[lebih] = kode; dmin[lebih] = dk[lebih]
+                kls[(im[..., 3] < 128) | (dmin > 40 ** 2)] = 0
+                M = features.rasterize([(geom, 1)], out_shape=kls.shape, transform=tr, fill=0, dtype="uint8")
+                kls[M == 0] = 0
+                for g, v in features.shapes(kls, mask=kls > 0, transform=tr):
+                    L.append((shape(g).buffer(0), int(v), bpdas[0] if len(bpdas) == 1 else ", ".join(bpdas)))
+                x = x1
+            y = y0
+        return L
+    except Exception as e:
+        print("  lahan kritis Satu Peta tidak terjangkau:", type(e).__name__); return []
+
 def hitung(geom, klhk=None, lokal=None):
-    """geom WGS84 → ringkasan lahan kritis; klhk = [(geom, kode)] peta tutupan lahan acuan (WGS84); lokal = nama sumber tutupan."""
-    from shapely.ops import unary_union
-    y, L = muat(geom.bounds)
+    """geom WGS84 → ringkasan lahan kritis; klhk = [(geom, kode)] peta tutupan lahan acuan (WGS84); lokal = nama sumber tutupan.
+    Sumber: peta lahan kritis lokal (Kapuas Hulu 2022) bila menutup area; selain itu Peta Lahan Kritis nasional 1:50.000 (Satu Peta BIG)."""
+    y, L = muat(geom.bounds); sumber = SUMBER
+    if L:
+        U0 = _utm(geom); cov0 = sum(U0(g.intersection(geom)).area for g, _, _ in L if g.intersects(geom)); tot0 = U0(geom).area
+    if not L or cov0 < 0.95 * tot0:
+        L2 = muat_satupeta(geom)
+        if L2:
+            U0 = _utm(geom); cov2 = sum(U0(g.intersection(geom)).area for g, _, _ in L2 if g.intersects(geom))
+            if not L or cov2 > cov0: y, L, sumber = "KLHK 1:50.000", L2, SP_SUMBER
     if not L: return None
-    U = _utm(); gu = U(geom); per = {}; bp = {}; parts = {}
+    return _ringkas(geom, y, L, sumber, klhk, lokal)
+
+def _ringkas(geom, y, L, sumber, klhk=None, lokal=None):
+    from shapely.ops import unary_union
+    U = _utm(geom); gu = U(geom); per = {}; bp = {}; parts = {}
     for g, k, b in L:
         if not g.intersects(geom): continue
         x = U(g.intersection(geom))
         if x.is_empty or x.area <= 0: continue
         per[k] = per.get(k, 0) + x.area / 1e4; bp[b] = bp.get(b, 0) + x.area / 1e4; parts.setdefault(k, []).append(x)
     tot = gu.area / 1e4; cov = sum(per.values())
-    out = {"tahun": y, "sumber": SUMBER, "luas_area_ha": round(tot, 4), "tercakup_ha": round(cov, 4),
+    out = {"tahun": y, "sumber": sumber, "luas_area_ha": round(tot, 4), "tercakup_ha": round(cov, 4),
            "kelas_ha": {NAMA[k]: round(v, 4) for k, v in sorted(per.items())}, "kelas_persen": {NAMA[k]: round(v / cov * 100, 2) for k, v in sorted(per.items())} if cov else {},
-           "bpdas_ha": {k: round(v, 4) for k, v in bp.items()}, "metode": "Luas pada WGS 1984 UTM 49N (planimetrik) di dalam batas area."}
+           "bpdas_ha": {k: round(v, 4) for k, v in bp.items()}, "metode": f"Luas pada WGS 1984 UTM {(_epsg_utm(geom) % 100)}{'N' if _epsg_utm(geom) < 32700 else 'S'} (planimetrik) di dalam batas area."}
     if klhk:
         KG = {}
         for g, kd in klhk:
