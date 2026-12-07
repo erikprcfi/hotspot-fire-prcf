@@ -1,13 +1,13 @@
 {
- "terakhir_cek_utc": "2026-12-07T08:11:14Z",
- "titik_baru": 0,
+ "terakhir_cek_utc": "2026-12-07T10:34:54Z",
+ "titik_baru": 1,
  "arsip_tahunan_diperbarui": 0,
- "jumlah_catatan": 80582,
+ "jumlah_catatan": 80583,
  "jumlah_sp": 75615,
- "jumlah_nrt": 4967,
+ "jumlah_nrt": 4968,
  "rentang": [
   "2001-02-25",
-  "2026-12-03"
+  "2026-12-07"
  ],
  "tahun_arsip": [
   "2001",
@@ -58,11 +58,11 @@
    "doi": "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 07 Dec 2026 07:41:44 GMT",
-   "ukuran_byte": 1059093,
-   "sha256": "f44e10426eaf0c07d919f6f5f1b9bb830fa86a2080d3867b598430fae612b79e",
-   "baris_total": 12626,
-   "baris_di_kotak": 3
+   "last_modified": "Mon, 07 Dec 2026 09:41:46 GMT",
+   "ukuran_byte": 1161108,
+   "sha256": "f721f6f11377342ae861af4aeffea1af7429962dbb80e5bc9cdbbf4e0423390b",
+   "baris_total": 13842,
+   "baris_di_kotak": 4
   },
   {
    "jenis": "NRT 7 hari",
@@ -71,10 +71,10 @@
    "doi": "10.5067/VIIRS/VJ214IMG_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 07 Dec 2026 07:43:32 GMT",
-   "ukuran_byte": 1015459,
-   "sha256": "b16640a1f3f266ac73da8eec6c10fcffb17c96df6825f2c049d65bead2a64d5e",
-   "baris_total": 12116,
+   "last_modified": "Mon, 07 Dec 2026 09:43:37 GMT",
+   "ukuran_byte": 1098072,
+   "sha256": "2678f777f4d92c630cd3e643c3ebaa6cce5b58f1eba123a700b4535711a9c77e",
+   "baris_total": 13107,
    "baris_di_kotak": 3
   },
   {
@@ -84,10 +84,10 @@
    "doi": "10.5067/FIRMS/MODIS/MCD14DL.NRT.0061",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 07 Dec 2026 07:46:04 GMT",
-   "ukuran_byte": 87429,
-   "sha256": "e9ad02412cea992f95618234853c683c57d7a88fcf1d93b52627d498f2d6301a",
-   "baris_total": 1135,
+   "last_modified": "Mon, 07 Dec 2026 09:45:35 GMT",
+   "ukuran_byte": 90378,
+   "sha256": "28895c98c50dc6fd0de1aa7d1a129bf38b35a9ed70cd4439b1cbe8c180cc36f9",
+   "baris_total": 1173,
    "baris_di_kotak": 0
   }
  ],
@@ -122,17 +122,11 @@
   ],
   "NRT VIIRS NOAA-20 375 m": [
    "2026-09-01",
-   "2026-12-03"
+   "2026-12-07"
   ]
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-12-05T11:58:37Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-12-05T13:51:36Z",
     "baru": 0,
@@ -270,14 +264,20 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-12-07T10:34:54Z",
+    "baru": 1,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
   "latensi_median_jam": 3.7,
-  "latensi_n": 38,
+  "latensi_n": 39,
   "arsip_terverifikasi": 48,
   "hari_cuaca": 9471,
-  "jumlah_pembaruan_tercatat": 388
+  "jumlah_pembaruan_tercatat": 389
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
