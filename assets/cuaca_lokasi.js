@@ -103,7 +103,7 @@ async function load(lat, lon) {
   const q = `latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&timezone=auto`;
   const hv = 'temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation';
   const [E, P, A, W] = await Promise.all([
-    J(`https://api.open-meteo.com/v1/forecast?${q}&models=ecmwf_ifs025&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&hourly=${hv},weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset&forecast_days=15`),
+    J(`https://api.open-meteo.com/v1/forecast?${q}&models=ecmwf_ifs025&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&hourly=${hv},weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset&forecast_days=15`).catch(e => J(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&hourly=${hv},weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset&forecast_days=15`, 2, 25000).then(r => (r._model = 'best_match', r)).catch(() => { throw e; })),
     J(`https://api.open-meteo.com/v1/forecast?${q}&hourly=${hv}&past_days=92&forecast_days=1`, 2, 25000).catch(() => null),
     J(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&hourly=pm2_5,carbon_monoxide,aerosol_optical_depth&past_days=1&forecast_days=5&domains=cams_global`).catch(() => null),
     (window.FHWilayah ? FHWilayah.lookup(lat, lon).catch(() => null) : Promise.resolve(null))]);
@@ -190,7 +190,7 @@ function view(el, X, opt) {
    <div class="lx-card"><h4>Kualitas udara & asap</h4>${aqHTML(X.A)}</div></div>
    ${near}
    <div class="lx-actions"><button class="lx-btn pri" data-a="map"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/></svg>Titik api NASA di sekitar</button><button class="lx-btn" data-a="gps">Perbarui lokasi</button><button class="lx-btn" data-a="cari">Cari lokasi lain</button></div>
-   <p class="lx-note">Sumber: cuaca saat ini, per jam & 14 hari = model ECMWF IFS 0,25° (European Centre for Medium-Range Weather Forecasts, CC BY 4.0) via Open-Meteo, berupa analisis/prakiraan model (grid ±25 km), bukan alat ukur di tempat Anda. Kualitas udara = Copernicus CAMS; kategori PM2.5 BMKG. Wilayah: batas desa/kelurahan BPS/BIG (OCHA COD-AB) dengan nama & kode Kepmendagri 2025; di luar Indonesia © OpenStreetMap. Lokasi Anda hanya dipakai di HP ini dan tidak disimpan di server.</p></div>`;
+   <p class="lx-note">Sumber: cuaca saat ini, per jam & 14 hari = ${X.E && X.E._model === 'best_match' ? 'model terbaik Open-Meteo untuk lokasi ini (cadangan karena model ECMWF sedang tidak terjangkau; CC BY 4.0)' : 'model ECMWF IFS 0,25° (European Centre for Medium-Range Weather Forecasts, CC BY 4.0)'} via Open-Meteo, berupa analisis/prakiraan model (grid ±25 km), bukan alat ukur di tempat Anda. Kualitas udara = Copernicus CAMS; kategori PM2.5 BMKG. Wilayah: batas desa/kelurahan BPS/BIG (OCHA COD-AB) dengan nama & kode Kepmendagri 2025; di luar Indonesia © OpenStreetMap. Lokasi Anda hanya dipakai di HP ini dan tidak disimpan di server.</p></div>`;
   if (window.FHMeteogram) FHMeteogram.mount(el.querySelector('.lx-mg'), X.lat, X.lon);
   if (window.FHPetaEC) FHPetaEC.mount(el.querySelector('.lx-ec'), { lat: X.lat, lon: X.lon, label: name });
   el.querySelector('[data-a=map]').onclick = () => opt.onMap && opt.onMap(X.lat, X.lon);
@@ -215,11 +215,21 @@ function search(el, opt) {
     catch (e) { res.innerHTML = '<p class="lx-note">Pencarian gagal. Periksa koneksi internet.</p>'; } };
   sb.querySelector('button').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
 }
+/* cuaca terakhir yang berhasil (≤ 48 jam, ≤ 50 km) – dipakai saat koneksi gagal */
+function simpan(X) { try { const { E, P, A, W, R, lat, lon, label } = X; store.set('cuaca_akhir', { t: Date.now(), X: { E, P, A, W, R, lat, lon, label } }); } catch (e) { } }
+function tersimpan(lat, lon) { const C = store.get('cuaca_akhir', null); if (!C || !C.X || !C.X.E || Date.now() - C.t > 48 * 3600e3) return null;
+  const d = Math.hypot((C.X.lat - lat) * 111, (C.X.lon - lon) * 111 * Math.cos(lat * Math.PI / 180)); return d <= 50 ? C : null; }
 function at(el, opt, loc) { const L0 = Object.assign({ src: 'cari' }, loc); if (opt.remember !== false) store.set('lokasi', L0); return show(el, opt, L0); }
 async function show(el, opt, loc) {
   el.innerHTML = '<div class="lx"><div class="lx-skel"></div><div class="lx-skel" style="height:120px"></div></div>';
-  try { const X = await load(loc.lat, loc.lon); X.label = loc.label; X.acc = loc.acc ?? null; X.src = loc.src || ''; view(el, X, opt); }
-  catch (e) { el.innerHTML = `<div class="lx-card"><p class="lx-note">Data cuaca belum dapat dimuat (${esc(e.message || e)}). Periksa koneksi internet lalu coba lagi.</p><button class="lx-btn pri" style="margin-top:8px">Coba lagi</button></div>`; el.querySelector('button').onclick = () => show(el, opt, loc); }
+  try { const X = await load(loc.lat, loc.lon); X.label = loc.label; X.acc = loc.acc ?? null; X.src = loc.src || ''; view(el, X, opt); simpan(X); }
+  catch (e) {
+    const C = tersimpan(loc.lat, loc.lon);
+    if (C) { const X = C.X; X.label = loc.label || X.label; X.src = loc.src || X.src; view(el, X, opt);
+      const b = document.createElement('div'); b.className = 'lx-card'; b.style.cssText = 'border-left:4px solid #F59E0B';
+      b.innerHTML = `<p class="lx-note" style="margin:0"><b>Tanpa koneksi</b> – menampilkan cuaca tersimpan ${esc(new Date(C.t).toLocaleString('id-ID', { weekday: 'short', hour: '2-digit', minute: '2-digit' }))} (${esc(e.message || e)}).</p><button class="lx-btn pri" style="margin-top:8px">Coba lagi</button>`;
+      b.querySelector('button').onclick = () => show(el, opt, loc); el.prepend(b); return; }
+    el.innerHTML = `<div class="lx-card"><p class="lx-note">Data cuaca belum dapat dimuat (${esc(e.message || e)}). Periksa koneksi internet lalu coba lagi.</p><button class="lx-btn pri" style="margin-top:8px">Coba lagi</button></div>`; el.querySelector('button').onclick = () => show(el, opt, loc); }
 }
 function gps(el, opt, force) {
   const saved = store.get('lokasi', null);

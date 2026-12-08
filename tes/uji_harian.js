@@ -9,6 +9,7 @@ const WWW=process.env.WWW_URL||'http://localhost:8800/index.html';
 const PLAT=(process.argv[2]||'web,asli').split(',');const SHP=require('./wilayah_uji.js');const NSHP=Object.keys(SHP).filter(k=>k!=='NTT_baru');
 const NAMA_HD=/Hutan Desa Nanga Lauk|HD Nanga Lauk|LPHD Lauk Bersatu|Batang Tau|Nyuai Peningun|Pundjung Batara|Bumi Lestari|Bukit Belang|Hutan Desa dampingan PRCF \(/;
 const BURUK=/\bNaN\b|undefined|\[object Object\]|Infinity|null ha|TypeError|ReferenceError/;
+let _sp={t:0,v:null};const spHidup=async()=>{if(Date.now()-_sp.t<60000&&_sp.v!==null)return _sp.v;const c=new AbortController(),to=setTimeout(()=>c.abort(),20000);try{const r=await fetch('https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/49?f=json',{signal:c.signal});_sp.v=r.ok;}catch(e){_sp.v=false;}finally{clearTimeout(to);}_sp.t=Date.now();return _sp.v;};
 const PAKET=(()=>{try{if(process.env.PAKET_UJI)return JSON.parse(fs.readFileSync(process.env.PAKET_UJI,'utf8'));return JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(__dirname,'paket_wilayah_uji.json.gz'))).toString());}catch(e){console.error('paket uji gagal dibaca:',e.message);return null;}})();   // paket analisis otomatis wilayah sintetis (scripts/wilayah_umum.py --uji)
 const AIDU='00000000-0000-4000-8000-0000000000aa';
 const masalah=[];let nAlat=0;const ringkas=[];
@@ -193,7 +194,8 @@ for(const plat of PLAT){
      try{FHApp.closeAll()}catch(e){};await w(300);FHApp.hubGo('kawasan');await w(800);if(!document.getElementById('kwW')){FHApp.map()&&FHApp.map().setView([-2.4,113.9],10,{animate:false});document.getElementById('kwM').click();}
      for(let i=0;i<60;i++){await w(1000);const x=(document.getElementById('kwB')||{}).textContent||'';if(/Satu Peta – Badan Informasi Geospasial|One Map Policy/.test(x)){try{FHApp.closeAll()}catch(e){};return /gagal dimuat|failed/.test(x)&&!/lapisan tercantum|layers found/.test(x)?'halaman gagal':'';}if(/tidak dapat dihubungi|cannot be reached/.test(x))return 'Satu Peta tidak terjangkau dari halaman';}
      return 'halaman tidak selesai dalam 60 dtk';});
-    if(kw)masalah.push(`${lbl}: status kawasan – ${kw}`);}
+    if(kw==='layanan Satu Peta tidak terjangkau'&&!(await spHidup()))console.log(`(catatan) ${lbl}: status kawasan tidak dapat diuji – server Satu Peta BIG sendiri tidak menjawab dari mesin uji (bukan galat aplikasi; aplikasi menampilkan pesan "tidak dapat dihubungi")`);
+    else if(kw)masalah.push(`${lbl}: status kawasan – ${kw}`);}
    { // keanekaragaman hayati (GBIF): wilayah aktif atau pusat peta
     const hy=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));if(!window.FHHayati)return 'FHHayati tidak termuat';try{FHApp.closeAll()}catch(e){};await w(300);
      FHApp.hubGo('hayati');await w(800);const m=document.getElementById('hyM');if(m){FHApp.map()&&FHApp.map().setView([0.83,112.3],10,{animate:false});m.click();}

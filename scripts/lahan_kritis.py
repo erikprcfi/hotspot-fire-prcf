@@ -69,6 +69,7 @@ def muat(bbox=None):
 SP_URL = "https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/49/query"
 SP_SUMBER = ("Peta Lahan Kritis nasional skala 1:50.000 – Direktorat Jenderal Pengelolaan DAS dan Rehabilitasi Hutan, KLHK "
              "(kelas: Tidak Kritis, Potensial Kritis, Agak Kritis, Kritis, Sangat Kritis; atribut BPDAS), melalui Kebijakan Satu Peta – BIG")
+SP_STATUS = {"gagal": False}       # True bila Satu Peta tidak terjangkau pada pemanggilan terakhir (untuk ditunda & dicoba lagi)
 SP_PIKSEL = 0.0001                  # ± 11 m – cukup untuk peta skala 1:50.000
 SP_WARNA = {1: (79, 0, 0), 2: (168, 82, 0), 3: (205, 137, 102), 4: (245, 202, 122), 5: (255, 255, 190)}   # simbologi resmi lapisan 49
 
@@ -91,7 +92,7 @@ def muat_satupeta(geom):
     from rasterio import features
     from rasterio.transform import from_origin
     from shapely.geometry import shape
-    base = SP_URL.rsplit("/", 2)[0]
+    base = SP_URL.rsplit("/", 2)[0]; SP_STATUS["gagal"] = False
     try:
         bp = _sp(SP_URL, {"geometry": ",".join(map(str, geom.bounds)), "geometryType": "esriGeometryEnvelope", "inSR": "4326", "spatialRel": "esriSpatialRelIntersects",
                           "outFields": "bpdas", "returnGeometry": "false", "returnDistinctValues": "true", "f": "json"}, 60)
@@ -122,7 +123,7 @@ def muat_satupeta(geom):
             y = y0
         return L
     except Exception as e:
-        print("  lahan kritis Satu Peta tidak terjangkau:", type(e).__name__); return []
+        SP_STATUS["gagal"] = True; print("  lahan kritis Satu Peta tidak terjangkau:", type(e).__name__); return []
 
 def hitung(geom, klhk=None, lokal=None):
     """geom WGS84 → ringkasan lahan kritis; klhk = [(geom, kode)] peta tutupan lahan acuan (WGS84); lokal = nama sumber tutupan.

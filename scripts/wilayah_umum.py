@@ -530,6 +530,10 @@ def analisis_tahunan(W, cache):
     import analisis_antrean as AA
     ANALISIS_ULANG["n"] += 1
     r = AA.hitung(W["geojson"], W.get("nama"))
+    try:
+        import lahan_kritis as LK
+        if LK.SP_STATUS.get("gagal"): return "menunggu Satu Peta"   # peta lahan kritis nasional tidak terjangkau → jangan kirim hasil tak lengkap; coba lagi putaran berikut
+    except Exception: pass
     hasil = http(akun_url(), {"aksi": "pekerja_hasil", "kunci": "fh-prcf-2026-akun", "kunci_pekerja": KUNCI, "aid": W["aid"], "hasil": json.loads(json.dumps(r, default=float))}, timeout=180)
     if json.loads(hasil).get("ok"): cache["analisis_versi"] = v; cache["analisis_diperbarui"] = NOW.strftime("%Y-%m-%dT%H:%M:%SZ"); return "diperbarui"
     return "gagal"
