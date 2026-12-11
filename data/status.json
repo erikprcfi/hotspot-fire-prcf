@@ -1,5 +1,5 @@
 {
- "terakhir_cek_utc": "2026-12-10T23:06:03Z",
+ "terakhir_cek_utc": "2026-12-11T01:58:55Z",
  "titik_baru": 0,
  "arsip_tahunan_diperbarui": 0,
  "jumlah_catatan": 80583,
@@ -58,7 +58,7 @@
    "doi": "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Thu, 10 Dec 2026 22:42:31 GMT",
+   "last_modified": "Fri, 11 Dec 2026 01:42:28 GMT",
    "ukuran_byte": 1191312,
    "sha256": "5976b4ad4fa531ebdd5e9160c3a3fd49e28420e672ad9a1fac86515592962c48",
    "baris_total": 14216,
@@ -71,7 +71,7 @@
    "doi": "10.5067/VIIRS/VJ214IMG_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Thu, 10 Dec 2026 22:45:15 GMT",
+   "last_modified": "Fri, 11 Dec 2026 01:45:52 GMT",
    "ukuran_byte": 1167237,
    "sha256": "cc81546da5f6994df64b85101fea3a468dffa7f1cade8a76afa0562a817c5afb",
    "baris_total": 13939,
@@ -84,14 +84,18 @@
    "doi": "10.5067/FIRMS/MODIS/MCD14DL.NRT.0061",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Thu, 10 Dec 2026 22:47:04 GMT",
-   "ukuran_byte": 71348,
-   "sha256": "89a5c5b32caa504d5cc28ab776deedbeb686cc31fb977726b86d0eafcf92a4c1",
-   "baris_total": 926,
+   "last_modified": "Fri, 11 Dec 2026 01:47:33 GMT",
+   "ukuran_byte": 71662,
+   "sha256": "d8567f0e5fe719493116dfa1c267775d4f6bd5bd270dffa038dfd25237f36f52",
+   "baris_total": 930,
    "baris_di_kotak": 0
   }
  ],
  "cakupan": {
+  "SP MODIS Terra/Aqua 1 km": [
+   "2001-02-25",
+   "2026-08-31"
+  ],
   "SP VIIRS S-NPP 375 m": [
    "2012-01-29",
    "2026-08-21"
@@ -99,10 +103,6 @@
   "SP VIIRS NOAA-20 375 m": [
    "2018-04-01",
    "2026-08-12"
-  ],
-  "SP MODIS Terra/Aqua 1 km": [
-   "2001-02-25",
-   "2026-08-31"
   ],
   "SP VIIRS NOAA-21 375 m": [
    "2026-01-13",
@@ -127,12 +127,6 @@
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-12-08T12:25:13Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-12-08T14:55:35Z",
     "baru": 0,
@@ -270,14 +264,20 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-12-11T01:58:55Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
   "latensi_median_jam": 3.7,
   "latensi_n": 39,
   "arsip_terverifikasi": 48,
-  "hari_cuaca": 9474,
-  "jumlah_pembaruan_tercatat": 422
+  "hari_cuaca": 9475,
+  "jumlah_pembaruan_tercatat": 423
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
