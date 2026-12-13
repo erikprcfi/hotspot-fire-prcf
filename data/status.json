@@ -1,5 +1,5 @@
 {
- "terakhir_cek_utc": "2026-12-13T05:59:26Z",
+ "terakhir_cek_utc": "2026-12-13T08:41:46Z",
  "titik_baru": 0,
  "arsip_tahunan_diperbarui": 0,
  "jumlah_catatan": 80586,
@@ -58,10 +58,10 @@
    "doi": "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Sun, 13 Dec 2026 05:42:18 GMT",
-   "ukuran_byte": 1046906,
-   "sha256": "d88f9f4c8624440acd992179d9b4b8f03792766aaf4660f6e0b44ef5d27a4062",
-   "baris_total": 12487,
+   "last_modified": "Sun, 13 Dec 2026 07:42:44 GMT",
+   "ukuran_byte": 1071090,
+   "sha256": "ae9fa9a4bbea6ded850f3188cfa1c5588dc5091d6cde26eae03dd64c9150858e",
+   "baris_total": 12778,
    "baris_di_kotak": 3
   },
   {
@@ -71,10 +71,10 @@
    "doi": "10.5067/VIIRS/VJ214IMG_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Sun, 13 Dec 2026 05:44:24 GMT",
-   "ukuran_byte": 918988,
-   "sha256": "fa85501faf1f919811b41320a471e1d0eaa280ba1297baf2b89e1ffdaf3b00ef",
-   "baris_total": 10982,
+   "last_modified": "Sun, 13 Dec 2026 07:44:47 GMT",
+   "ukuran_byte": 945307,
+   "sha256": "57ae2a9fd078c4704faedd04b988fb800c8e448b6a3ac990f75789584fb718f6",
+   "baris_total": 11296,
    "baris_di_kotak": 1
   },
   {
@@ -84,10 +84,10 @@
    "doi": "10.5067/FIRMS/MODIS/MCD14DL.NRT.0061",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Sun, 13 Dec 2026 05:45:58 GMT",
-   "ukuran_byte": 85600,
-   "sha256": "449af0b5794decac8b0911f82fec53f488da1ba548ead941c4befe4c7ec3cdb2",
-   "baris_total": 1113,
+   "last_modified": "Sun, 13 Dec 2026 07:46:24 GMT",
+   "ukuran_byte": 86922,
+   "sha256": "9fa96d6e2d458aaccd270273f9d7b18433e1256bff0597ad673eb49a95538037",
+   "baris_total": 1130,
    "baris_di_kotak": 0
   }
  ],
@@ -127,12 +127,6 @@
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-12-11T01:58:55Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-12-11T04:52:18Z",
     "baru": 0,
@@ -270,6 +264,12 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-12-13T08:41:46Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
@@ -277,7 +277,7 @@
   "latensi_n": 42,
   "arsip_terverifikasi": 48,
   "hari_cuaca": 9477,
-  "jumlah_pembaruan_tercatat": 446
+  "jumlah_pembaruan_tercatat": 447
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
