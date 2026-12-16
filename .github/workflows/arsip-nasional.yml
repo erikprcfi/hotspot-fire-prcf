@@ -22,4 +22,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view arsip-titik-nasional >/dev/null 2>&1 || gh release create arsip-titik-nasional --title "Arsip titik panas nasional (NASA FIRMS)" --notes "Ubin 1° titik panas NASA FIRMS seluruh Indonesia untuk analisis wilayah SHP pengguna Pantau Rimbak. Data publik NASA; bukan data pengguna." --latest=false
-          cd arsip_nasional && gh release upload arsip-titik-nasional *.npz indeks.json --clobber
+          # Unggah satu per satu dengan jeda & coba ulang: unggahan sekaligus (±100 berkas) pernah ditolak
+          # GitHub "secondary rate limit" (6 Des 2026) sehingga arsip bulan itu tidak terbit.
+          cd arsip_nasional
+          for f in *.npz indeks.json; do
+            for k in 1 2 3 4 5; do
+              gh release upload arsip-titik-nasional "$f" --clobber && break
+              echo "Ulang $f ($k) setelah jeda"; sleep $((60 * k))
+              [ "$k" = 5 ] && exit 1
+            done
+            sleep 2
+          done
