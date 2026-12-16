@@ -4,6 +4,11 @@
  */
 window.FHLang && FHLang.tambah({ terapkan: false,
 frasa: {
+"Data NASA FIRMS ": "NASA FIRMS data for ",
+" tidak seluruhnya terambil saat analisis dibuat, sehingga jumlah titik panas tahun tersebut bisa lebih banyak dari yang tertulis.": " could not be fully retrieved when the analysis was run, so the hotspot count for that year may be higher than shown.",
+" tidak seluruhnya terambil saat analisis dibuat; jumlah titik panas tahun tersebut bisa lebih banyak.": " could not be fully retrieved when the analysis was run; the hotspot count for that year may be higher.",
+"Arsip NASA FIRMS tahun ": "NASA FIRMS archive for ",
+" belum dapat diunduh saat analisis dibuat, sehingga tahun tersebut tidak ditampilkan (bukan berarti nol titik panas).": " could not be downloaded when the analysis was run, so that year is not shown (this does not mean zero hotspots).",
 "Lanjut tanpa akun →": "Continue without an account →",
 "Lihat titik panas tanpa akun →": "View hotspots without an account →",
 "Titik panas, peta, prakiraan & kualitas udara terbuka tanpa akun. Bara Api, unggah SHP, kode ID & patroli perlu akun.": "Hotspots, maps, forecasts & air quality are open without an account. Bara Api, SHP upload, ID codes & patrols need an account.",
