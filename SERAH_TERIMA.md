@@ -277,3 +277,13 @@ Live ke main bila semua uji lulus.
 - Klien `assets/wilayah_alat.js`: menu Laporan & data → Profil lahan, Perubahan hutan (+radar), Bekas terbakar 20 m, ekspor tambahan (GeoTIFF Hansen, petak hutan/radar, bekas S2). Paket hanya diunduh ulang bila > 2,5 jam (hemat kuota).
 - Studio → Sistem: tombol "Uji akses layanan peta KLHK" (geoportal tidak dapat dihubungi dari GitHub/kontainer; perlu uji dari jaringan Indonesia sebelum fitur status kawasan/PIPPIB).
 - Belum: emisi api CAMS GFAS (perlu kunci gratis Copernicus ADS), status kawasan/PIPPIB (menunggu hasil uji akses KLHK).
+
+## Pemeliharaan 17 Desember 2026
+- Kesehatan: pemantauan sistem (situs, FIRMS ≤ 2 jam, prakiraan, ERA5, server v16, APK, paket pembaruan, Bara Api, kecepatan) semua OK; tidak ada issue terbuka.
+- Uji berulang: uji harian lokal 2× + GitHub 1× (masing-masing 536 pembukaan alat web & aplikasi asli × tamu/akun/admin/4 SHP, 0 masalah); uji_asli 15/15; validasi 692 berkas 0 masalah; kecepatan dalam batas; cuaca cadangan 4/4 (galat 429 Open-Meteo dari mesin uji = artefak).
+- BARU `tes/uji_unggah.js` (+ `tes/shp_unggah/`): 18 zip sah (11 SHP Kalbar, 4 luar Kalbar, UTM 49N/54S, tanpa .prj) luas klien selisih 0,42–0,47 % dari luas geodesik server (perkiraan; server menghitung pasti) + 6 zip salah ditolak dengan pesan jelas + alur kirim (pernyataan wajib, isi kiriman, tawaran kode ID). Masuk uji harian.
+- BARU `tes/uji_hasil_analisis.js <folder>`: hasil analisis dibuka di penampil, konsistensi, PDF – 15/15.
+- PERBAIKAN: `analisis.yml` (pekerja antrean produksi) tidak memasang Pillow → lahan kritis nasional Satu Peta (5 Des) gagal untuk SHP di luar peta lokal Kapuas Hulu ("No module named 'PIL'"); kini dipasang. `wilayah_umum.versi_data_analisis` + REVISI "lk-nasional-1" → setiap wilayah SHP dihitung ulang sekali (satu per putaran).
+- PERBAIKAN: `uji-harian.yml` – langkah `… | tee` kini `set -o pipefail` (sebelumnya kegagalan validasi data/aplikasi asli tidak membuka issue).
+- PERBAIKAN: `arsip-nasional.yml` – unggah rilis satu per satu dengan jeda & coba ulang (6 Des gagal "secondary rate limit"; arsip 26 Nov tetap dipakai).
+- Uji mesin analisis (cabang uji-analisis): 15 SHP (11 Kalbar + Riau, Kalteng, Aceh, Papua) – luas = harapan, titik panas & wilayah benar.

@@ -16,7 +16,7 @@ sehingga cara hitungnya identik. Semua dihitung langsung dari raster/arsip resmi
 Raster di grid 0,00025° (ubin 10°), jendela dibulatkan ke piksel utuh (tanpa resampling), luas piksel geodesik,
 piksel masuk poligon bila pusat piksel di dalam poligon.
 """
-import os, datetime, io, csv, json, math, urllib.request
+import os, datetime, io, csv, json, math, time, urllib.request
 import numpy as np
 
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR"); os.environ.setdefault("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".tif")
@@ -247,18 +247,44 @@ def _firms_nrt(src, akhir, hari, cache, bb):   # NASA FIRMS Area API (resmi, kot
     p = os.path.join(cache, f"api_{src}_{bb.replace(',', '_')}_{akhir}_{hari}.csv")
     if not os.path.exists(p):
         url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{key}/{src}/{bb}/{hari}/{akhir}"
-        try: raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "PantauRimbak-PRCF"}), timeout=180).read()
-        except Exception as e: print("  FIRMS API galat:", src, str(e).replace(key, "[MAP_KEY]")[:120]); return None
-        if not raw.startswith(b"latitude"): print("  FIRMS API:", src, raw[:100]); return None
+        raw = None
+        for k in range(4):   # coba ulang: batas transaksi MAP_KEY (±5.000 / 10 menit) atau server NASA sibuk – jangan diam-diam dianggap nol
+            try:
+                raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "PantauRimbak-PRCF"}), timeout=180).read()
+                if raw.startswith(b"latitude"): break
+                print("  FIRMS API:", src, raw[:100]); raw = None
+            except Exception as e: print("  FIRMS API galat:", src, str(e).replace(key, "[MAP_KEY]")[:120])
+            if k < 3: time.sleep((10, 60, 180)[k])
+        if raw is None: return None
         open(p, "wb").write(raw)
     return p
+
+_AVAIL = []
+def _firms_avail():   # {data_id: (tanggal_awal, tanggal_akhir)} – agar SP hanya diminta untuk tanggal yang sudah terbit & NRT hanya sesudahnya (hemat transaksi MAP_KEY)
+    if not _AVAIL:
+        a = {}; key = _firms_key()
+        if key:
+            try:
+                raw = urllib.request.urlopen(urllib.request.Request(f"https://firms.modaps.eosdis.nasa.gov/api/data_availability/csv/{key}/ALL", headers={"User-Agent": "PantauRimbak-PRCF"}), timeout=60).read().decode()
+                a = {r["data_id"]: (r["min_date"], r["max_date"]) for r in csv.DictReader(io.StringIO(raw)) if r.get("min_date")}
+            except Exception as e: print("  FIRMS ketersediaan data galat:", str(e).replace(key, "[MAP_KEY]")[:120])
+        _AVAIL.append(a)
+    return _AVAIL[0]
+
+def _sumber_periode(srcs, a, b):   # sumber yang perlu diminta untuk periode a..b (ISO); tanpa info ketersediaan → semua (perilaku lama)
+    av = _firms_avail(); sp, nrt = srcs
+    if sp not in av or nrt not in av: return list(srcs)
+    out = []
+    if a <= av[sp][1]: out.append(sp)
+    if b > av[sp][1] and b >= av[nrt][0]: out.append(nrt)
+    return out
 
 def hitung_titik_panas(geom, tahun=None, cache="/tmp/firms_cache"):
     from shapely import prepared
     from shapely.geometry import Point
     os.makedirs(cache, exist_ok=True); pg = prepared.prep(geom); x0, y0, x1, y1 = geom.bounds
     if tahun is None: tahun = range(2016, datetime.date.today().year + 1)
-    per = {str(y): {k: 0 for k in FIRMS} for y in tahun}; bulan = {}; tersedia = []; contoh = []
+    per = {str(y): {k: 0 for k in FIRMS} for y in tahun}; bulan = {}; tersedia = []; contoh = []; tidak_lengkap = []
     for k, (sp, y0s) in FIRMS.items():
         for y in tahun:
             if y < y0s: continue
@@ -279,17 +305,17 @@ def hitung_titik_panas(geom, tahun=None, cache="/tmp/firms_cache"):
         if str(y) in sudah: continue
         d0, d1 = datetime.date(y, 1, 1), min(datetime.date(y, 12, 31), datetime.date.today() - datetime.timedelta(days=1))
         for k, srcs in FIRMS_NRT.items():
-            d = d0; ok = False
+            d = d0; ok = False; celah = []
             while d <= d1:
-                n = min(5, (d1 - d).days + 1); tgl_sudah = set()
-                for src in srcs:   # per tanggal: pakai sumber pertama (SP) yang punya data; tanggal yang belum ada di SP diisi NRT
+                n = min(10, (d1 - d).days + 1); tgl_sudah = set(); ada_src = False   # API area: rentang 1–10 hari per permintaan
+                for src in _sumber_periode(srcs, d.isoformat(), (d + datetime.timedelta(days=n - 1)).isoformat()):   # per tanggal: pakai sumber pertama (SP) yang punya data; tanggal yang belum ada di SP diisi NRT
                     p = _firms_nrt(src, d.isoformat(), n, cache, bb)
                     if not p: continue
-                    ok = True; tgl_ini = set()
+                    ok = True; ada_src = True; tgl_ini = set()
                     with open(p, encoding="utf-8") as f:
                         for r in csv.DictReader(f):
                             t = r.get("acq_date", "")
-                            if t in tgl_sudah or not t.startswith(str(y)): continue
+                            if t in tgl_sudah or not t.startswith(str(y)) or not (d.isoformat() <= t <= (d + datetime.timedelta(days=n - 1)).isoformat()): continue
                             tgl_ini.add(t)
                             la, lo = float(r["latitude"]), float(r["longitude"])
                             if not (x0 <= lo <= x1 and y0 <= la <= y1) or r.get("type", "0") not in ("0", ""): continue
@@ -297,15 +323,17 @@ def hitung_titik_panas(geom, tahun=None, cache="/tmp/firms_cache"):
                             per[str(y)][k] += 1; mk = t[:7]; bulan[mk] = bulan.get(mk, 0) + 1
                             contoh.append([t, r["acq_time"], k, round(la, 5), round(lo, 5), r.get("confidence", ""), float(r.get("frp") or 0)])
                     tgl_sudah |= tgl_ini
+                if not ada_src: celah.append([d.isoformat(), (d + datetime.timedelta(days=n - 1)).isoformat()])
                 d += datetime.timedelta(days=n)
             if ok: tersedia.append(f"{k} {y} (FIRMS API SP/NRT s.d. {d1.isoformat()})")
+            if ok and celah: tidak_lengkap.append({"sensor": k, "tahun": y, "periode": celah, "hari": sum((datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days + 1 for a, b in celah)})
     contoh.sort(reverse=True)
     ada = sorted({int(w) for t in tersedia for w in t.replace("(", " ").split() if w.isdigit() and len(w) == 4 and int(w) in set(tahun)})
     per = {y: v for y, v in per.items() if int(y) in ada}   # tahun tanpa berkas data tidak ditampilkan sebagai nol
     if not ada: return None
     hilang = [y for y in tahun if y not in ada]   # tahun tanpa data (celah arsip / tahun berjalan tanpa akses API): ditampilkan jujur, bukan dianggap nol
     return {"periode": f"{min(ada)}–{max(ada)}", "tahun_tidak_tersedia": hilang, "per_tahun": per, "per_bulan": dict(sorted(bulan.items())), "terbaru": contoh[:50],
-            "total": sum(sum(v.values()) for v in per.values()), "arsip_dipakai": tersedia,
+            "total": sum(sum(v.values()) for v in per.values()), "arsip_dipakai": tersedia, "tidak_lengkap": tidak_lengkap,
             "catatan": "Hanya deteksi tipe 0 (dugaan kebakaran vegetasi). Satu kebakaran bisa terdeteksi oleh beberapa satelit/lintasan, jadi jumlah titik ≠ jumlah kejadian. Tahun berjalan diambil dari NASA FIRMS API (Standard Processing, lalu NRT untuk hari-hari terakhir) karena arsip tahunannya belum terbit."}
 
 def wilayah(geom):
