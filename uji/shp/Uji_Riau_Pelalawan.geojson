@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"nama": "uji"}, "geometry": {"type": "Polygon", "coordinates": [[[102.05, 0.25], [102.08, 0.25], [102.08, 0.28], [102.05, 0.28], [102.05, 0.25]]]}}]}
