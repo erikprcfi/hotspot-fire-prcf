@@ -521,7 +521,11 @@ ANALISIS_ULANG = {"n": 0}
 def versi_data_analisis():
     """Sidik versi sumber data analisis lahan & karbon (Hansen GFC, KLHK, kepadatan karbon) – berubah saat data tahunan baru dipasang."""
     import analisis_inti as AI
-    return hashlib.sha256(json.dumps([AI.HAN, AI.TAHUN_LC, AI.SUMBER], sort_keys=True, default=str).encode()).hexdigest()[:12]
+    # REVISI: dinaikkan bila mesin analisis diperbaiki sehingga hasil lama perlu dihitung ulang.
+    # "lk-nasional-1" (17 Des 2026): pekerja antrean belum memasang Pillow sejak 5 Des, sehingga lahan kritis nasional (Satu Peta)
+    # untuk wilayah di luar peta lahan kritis lokal tidak terhitung; semua wilayah dihitung ulang sekali (satu per putaran).
+    REVISI = "lk-nasional-1"
+    return hashlib.sha256(json.dumps([AI.HAN, AI.TAHUN_LC, AI.SUMBER, REVISI], sort_keys=True, default=str).encode()).hexdigest()[:12]
 def analisis_tahunan(W, cache):
     v = versi_data_analisis()
     if not cache.get("analisis_versi"): cache["analisis_versi"] = v; return "awal"   # analisis yang ada dibuat dengan data saat ini
