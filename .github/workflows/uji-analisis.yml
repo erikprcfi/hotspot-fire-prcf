@@ -31,7 +31,7 @@ jobs:
             firms-indonesia-v2-
             firms-indonesia-2016-2025-v1
       - name: Pasang pustaka
-        run: pip install shapely==2.0.6 pyproj==3.7.0 rasterio==1.4.3 numpy
+        run: pip install shapely==2.0.6 pyproj==3.7.0 rasterio==1.4.3 numpy pillow==11.0.0
       - name: Jalankan uji
         env:
           FIRMS_CACHE: /tmp/firms_cache
