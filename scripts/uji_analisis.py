@@ -40,7 +40,7 @@ def main(src, dst):
             c = periksa(r); kurang = [k for k, v in c.items() if not v]
             if kurang: gagal += 1
             tp = r.get("titik_panas") or {}
-            catat = f"titik panas: {tp.get('total', tp.get('jumlah', '?')) if isinstance(tp, dict) else '?'}; wilayah: {(r.get('wilayah') or {}).get('kabupaten', '') if isinstance(r.get('wilayah'), dict) else ''}"
+            catat = f"titik panas: {tp.get('total', tp.get('jumlah', '?')) if isinstance(tp, dict) else '?'}; wilayah: {', '.join(sorted({w.get('kab', '') for w in r['wilayah'] if isinstance(w, dict)})) if isinstance(r.get('wilayah'), list) else (r.get('wilayah') or {}).get('kabupaten', '') if isinstance(r.get('wilayah'), dict) else ''}; lahan kritis: {(r.get('lahan_kritis') or {}).get('tahun', '–')}"
             baris.append(f"| {nama} | {r.get('luas_geodesik_ha')} | {time.time()-t0:.0f} | {'✓ semua' if not kurang else '✗ kurang: ' + ', '.join(kurang)} | {catat} |")
             print(nama, "OK" if not kurang else "KURANG " + str(kurang), round(time.time() - t0), "dtk")
         except Exception as e:

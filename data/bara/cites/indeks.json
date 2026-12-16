@@ -2,8 +2,8 @@
  "sumber": "Species+ (UNEP-WCMC & Sekretariat CITES) – ekspor CITES Listings",
  "url": "https://speciesplus.net/species/exports/download?data_type=Listings&filters%5Bdesignation%5D=cites&filters%5Bcsv_separator%5D=comma",
  "situs": "https://speciesplus.net",
- "diunduh_utc": "2026-11-06T15:06Z",
- "sha256": "80944e8a7337c15827b61cec78ac6c791bd4575c2ea0fb7b4eecafb1256a2a7b",
+ "diunduh_utc": "2026-12-04T03:12Z",
+ "sha256": "8cd9542a00dc667c7658193548a27987e83e2a1cb4b16e452d12f161ccaec8d4",
  "jumlah_takson": 41041,
  "berkas": [
   "a",

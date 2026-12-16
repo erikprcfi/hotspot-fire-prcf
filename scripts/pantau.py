@@ -52,8 +52,15 @@ def server():
     return bool(d.get('ok')) and 'database pengguna' in d.get('layanan', ''), d.get('layanan', str(d))
 
 def apk():
-    s, b, ct = ambil(SITUS + 'unduh/FireHotspot-PRCF.apk', 2)
-    return s == 200 and len(b) > 1_000_000 and b[:2] == b'PK', f'HTTP {s}, {len(b)/1e6:.1f} MB'
+    s, b, ct = ambil(SITUS + 'unduh/PantauRimbak.apk', 2)
+    return s == 200 and len(b) > 1_000_000 and b[:2] == b'PK', f'HTTP {s}, {len(b)/1e6:.1f} MB (halaman unduhan: {SITUS}unduh/)'
+
+def paket():
+    s, b, _ = ambil(SITUS + 'aplikasi/paket/terbaru.json'); d = json.loads(b)
+    s2, z, _ = ambil(SITUS + d['url'], 2)
+    import hashlib
+    cocok = hashlib.sha256(z).hexdigest() == str(d.get('sha256', '')).lower()   # komponen pembaruan di HP menolak paket bila checksum tidak cocok
+    return s2 == 200 and z[:2] == b'PK' and len(z) == int(d.get('ukuran', len(z))) and cocok, f"versi {d['versi']}, {len(z)/1e6:.1f} MB, checksum {'cocok' if cocok else 'TIDAK cocok'}"
 
 def kb():
     s, b, _ = ambil(SITUS + 'data/bara/kb.json'); d = json.loads(b)
@@ -68,7 +75,21 @@ cek('Prakiraan bahaya kebakaran & cuaca', data_segar('data/prakiraan.json', 'dip
 cek('Riwayat cuaca ERA5', data_segar('data/cuaca.json', 'diunduh_utc', 50))
 cek('Server database pengguna (Apps Script)', server)
 cek('File APK Android', apk)
+cek('Paket pembaruan otomatis aplikasi', paket)
 cek('Basis peraturan Bara Api', kb)
+
+def kecepatan():
+    # waktu respons server (median 3 kali) untuk berkas yang dibuka setiap pengguna; batas longgar karena jaringan runner berubah-ubah
+    hasil, buruk = [], []
+    for nama, path, batas in [('app.html', 'app.html', 4.0), ('hotspots.json', 'data/hotspots.json', 6.0), ('widget.json', 'data/widget.json', 3.0), ('status.json', 'data/status.json', 3.0)]:
+        t = []
+        for _ in range(3):
+            t0 = time.time(); s_, b, _ = ambil(SITUS + path, 2); t.append(time.time() - t0)
+            if s_ != 200: buruk.append(f'{nama} HTTP {s_}')
+        m = sorted(t)[1]; hasil.append(f'{nama} {m:.1f} dtk')
+        if m > batas: buruk.append(f'{nama} lambat {m:.1f} dtk (batas {batas})')
+    return not buruk, ' · '.join(hasil) + (' – ' + '; '.join(buruk) if buruk else '')
+cek('Kecepatan respons situs & data', kecepatan)
 
 gagal = [h for h in HASIL if not h[0]]
 waktu = SEKARANG.astimezone(dt.timezone(dt.timedelta(hours=7))).strftime('%d %b %Y %H:%M WIB')

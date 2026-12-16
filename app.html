@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>window.FH_WEB=/[?&]web=1/.test(location.search);if(window.FH_WEB)document.documentElement.classList.add("web");</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<script src="assets/asli.js?v=2"></script>
+<script src="assets/asli.js?v=5"></script>
 <title>Pantau Rimbak</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0B3B2C">
@@ -736,9 +736,11 @@ html.web .ab-t small{letter-spacing:.02em}
       <a class="row tap" href="syarat.html"><span class="ico-sq" style="background:#7C3AED"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span class="m"><b>Syarat Penggunaan &amp; Penafian</b><small>Bukan sistem resmi pemerintah</small></span><span class="chev">›</span></a>
       <a class="row tap" href="index.html?web=1" data-noweb><span class="ico-sq" style="background:#3B5BB5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><span class="m"><b>Buka versi website</b><small>Tampilan lengkap untuk laptop</small></span><span class="chev">›</span></a>
       <a class="row tap" href="https://github.com/erikprcfi/hotspot-fire-prcf" target="_blank" rel="noopener"><span class="ico-sq" style="background:#2A2F2C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg></span><span class="m"><b>Kode &amp; jejak audit (GitHub)</b><small>Semua data dan riwayat terbuka</small></span><span class="chev">›</span></a>
+      <button class="row tap" id="rowVersi" style="display:none"><span class="ico-sq" style="background:#B45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="m"><b>Versi aplikasi</b><small id="verTxt">Memeriksa…</small></span><span class="chev">›</span></button>
     </div>
     <img src="assets/logo_prcf.jpg" alt="Yayasan PRCF Indonesia" style="height:54px;border-radius:6px;display:block;margin:22px auto 0">
-    <p class="small muted" style="text-align:center;margin-top:10px"><b>Yayasan PRCF Indonesia</b><br>Pantau Rimbak · Pemantauan Hutan Desa<br>Kabupaten Kapuas Hulu, Kalimantan Barat</p>
+    <p class="small muted" style="text-align:center;margin-top:10px"><b>Yayasan PRCF Indonesia</b><br>Pantau Rimbak · Pemantauan, Pelaporan &amp; Verifikasi Hutan<br>Data satelit terbuka untuk seluruh Indonesia</p>
+    <p class="small muted" style="text-align:center;margin-top:8px">Pengembang: <b>Erik Munandar, S. Hut</b></p>
     </div>
   </div>
 </section>
@@ -766,11 +768,11 @@ html.web .ab-t small{letter-spacing:.02em}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="assets/bahasa.js?v=62"></script>
-<script src="assets/kamus_en.js?v=63"></script>
+<script src="assets/bahasa.js?v=68"></script>
+<script src="assets/kamus_en.js?v=64"></script>
 <script src="assets/nasa_layers.js?v=63"></script>
 <script src="assets/citra.js?v=62"></script>
-<script src="assets/akun.js?v=64"></script>
+<script src="assets/akun.js?v=65"></script>
 <script src="assets/ikon3d.js?v=1"></script>
 <!-- assets/web.js (masuk khusus website) tidak dipakai lagi: website memakai layar masuk yang sama dengan aplikasi HP (assets/akun.js) -->
 <script>
@@ -852,9 +854,12 @@ function go(v,push=true){
     if(from==='dash'&&v!=='dash'&&!BOOT)history.pushState({tab:v},'',h);else history.replaceState({tab:v},'',h);}
 }
 $$('#tabbar button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='dash'&&CUR!=='dash'&&!BACK.length&&history.state&&history.state.tab){history.back();return;}go(v);});
-function pushLayer(close){BACK.push(close);history.pushState({layer:BACK.length},'');}
-let SKIP=0;
-window.addEventListener('popstate',()=>{if(SKIP>0){SKIP--;return;}const c=BACK.pop();if(c)c();else if(CUR!=='dash')go('dash',false);});
+/* riwayat lapisan: setiap lapisan = satu entri history. Saat closeAll() menunggu history.go(-n) selesai (asinkron),
+   lapisan baru yang dibuka di sela itu ditunda pushState-nya agar riwayat tidak meleset (mencegah keluar dari aplikasi / muat ulang). */
+let SKIP=0,ANTRE=0,SKIPT=0;
+function siramAntre(){while(ANTRE>0){ANTRE--;history.pushState({layer:BACK.length-ANTRE},'');}}
+function pushLayer(close){BACK.push(close);if(SKIP>0){ANTRE++;return;}history.pushState({layer:BACK.length},'');}
+window.addEventListener('popstate',()=>{if(SKIP>0){SKIP--;if(!SKIP){clearTimeout(SKIPT);siramAntre();}return;}const c=BACK.pop();if(c)c();else if(CUR!=='dash')go('dash',false);});
 function back(){if(BACK.length)history.back();}
 $('#abBack').onclick=back;
 function tamuUI(tm){const el=$('#pfTamu');if(!el)return;el.style.display=tm?'':'none';appUI();if(!tm)return;const E=window.FHLang&&FHLang.get()==='en';
@@ -870,8 +875,9 @@ function appUI(){const el=$('#pfApp');if(!el)return;const E=window.FHLang&&FHLan
   $('#pfLok').onclick=()=>hubGo('peringatan');$('#pfPanduan').onclick=()=>window.FHPanduanAwal&&FHPanduanAwal.buka();}
 function meUI(){if(!window.FHAkun)return;const u=FHAkun.user(),tm=FHAkun.tamu&&FHAkun.tamu();$('#abMe').innerHTML=tm?'<span style="display:inline-flex;align-items:center;height:32px;padding:0 12px;margin-right:8px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;font:700 12.5px var(--f,system-ui)">'+(window.FHLang&&FHLang.get()==='en'?'Sign in':'Masuk')+'</span>':FHAkun.avatar(34);$('#abMe').style.display=(u||tm)?'':'none';$('#abMe').dataset.tamu=tm?'1':'';tamuUI(tm);
   $('#pfCard').style.display=u?'flex':'none';if(u)$('#pfCard').innerHTML=`${FHAkun.avatar(56)}<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">${esc(u.nama)}</b><small class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.email)}</small><small style="color:var(--brand-3);font-weight:700">Lihat &amp; ubah profil</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="color:var(--faint)"><path d="M9 5l7 7-7 7"/></svg>`;}
-if(window.FHAkun){FHAkun.init({pushLayer,back,lokasi:()=>SITE?SITE.hd_nama:''});FHAkun.onChange(meUI);FHAkun.onChange(()=>{try{sapa();}catch(e){}});FHAkun.onChange(()=>{try{if(CUR==='dash')hubRender();}catch(e){}});FHAkun.onChange(()=>{try{sideRender();}catch(e){}});window.FHSiteNama=()=>{try{if(isUmum())return '';}catch(e){}return SITE?SITE.hd_nama:'';};window.FHSiteObj=()=>SITE;window.FHApp={map:()=>MAP,api:()=>NASA,go:(...x)=>go(...x),hubGo:k=>hubGo(k),lihat:(la,lo,z)=>MAP&&MAP.setView([la,lo],z||9,{animate:false}),nasa:id=>NASA&&NASA.set(id),closeAll:()=>closeAll(),detail:p=>detail(p)};window.FHSites=()=>SITES;window.FHSiteIdx=()=>SI;window.FHAll=()=>ALL;window.openPage=openPage;window.openSheet=(...x)=>openSheet(...x);window.toastMsg=(...a)=>toastMsg(...a);$('#abMe').onclick=()=>{if(FHAkun.tamu&&FHAkun.tamu())return FHAkun.layarMasuk();FHAkun.openProfile();};$('#pfCard').onclick=()=>FHAkun.openProfile();}
-function closeAll(){const n=BACK.length;if(!n)return;while(BACK.length)BACK.pop()();SKIP+=1;history.go(-n);}   // history.go(-n) memicu SATU popstate
+if(window.FHAkun){FHAkun.init({pushLayer,back,lokasi:()=>SITE?SITE.hd_nama:''});FHAkun.onChange(meUI);FHAkun.onChange(()=>{try{sapa();}catch(e){}});FHAkun.onChange(()=>{try{if(CUR==='dash')hubRender();}catch(e){}});FHAkun.onChange(()=>{try{sideRender();}catch(e){}});FHAkun.onChange(()=>{try{widgetSet();}catch(e){}});window.FHSiteNama=()=>{try{if(isUmum())return '';}catch(e){}return SITE?SITE.hd_nama:'';};window.FHSiteObj=()=>SITE;window.FHBolehSitus=id=>{try{return !isUmum()&&(!ALLOW||ALLOW.has(id));}catch(e){return false;}};window.FHAksesHD=()=>{try{return !isUmum()&&!!SITE;}catch(e){return false;}};window.FHApp={pushLayer:f=>pushLayer(f),map:()=>MAP,api:()=>NASA,go:(...x)=>go(...x),hubGo:k=>hubGo(k),lihat:(la,lo,z)=>MAP&&MAP.setView([la,lo],z||9,{animate:false}),nasa:id=>NASA&&NASA.set(id),closeAll:()=>closeAll(),detail:p=>detail(p)};window.FHSites=()=>SITES;window.FHSiteIdx=()=>SI;window.FHAll=()=>ALL;window.openPage=openPage;window.openSheet=(...x)=>openSheet(...x);window.toastMsg=(...a)=>toastMsg(...a);$('#abMe').onclick=()=>{if(FHAkun.tamu&&FHAkun.tamu())return FHAkun.layarMasuk();FHAkun.openProfile();};$('#pfCard').onclick=()=>FHAkun.openProfile();}
+function closeAll(){const n=BACK.length-ANTRE;if(!BACK.length)return;while(BACK.length)BACK.pop()();ANTRE=0;if(n<=0)return;SKIP+=1;history.go(-n);   // history.go(-n) memicu SATU popstate
+  clearTimeout(SKIPT);SKIPT=setTimeout(()=>{if(SKIP>0){SKIP=0;siramAntre();}},800);}   // cadangan bila popstate tidak datang
 
 /* sheet */
 function openSheet(html){$('#sheetBody').innerHTML=html;$('#sheet').scrollTop=0;$('#sheet').classList.add('on');$('#scrim').classList.add('on');pushLayer(()=>{$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');});}
@@ -890,7 +896,7 @@ const spMsg=t=>{$('#spMsg').textContent=t;};
 /* ---------- map ---------- */
 let MAPSEEN=false, MAP=null, ptsL=null, meL=null, ACT=null, B={}, base={};
 const PADV={paddingTopLeft:[10,150],paddingBottomRight:[60,150]};
-function siteLayers(){if(!MAP||!SITE)return;ACT.clearLayers();
+function siteLayers(){if(!MAP||!SITE||!ACT)return;ACT.clearLayers();
   L.geoJSON(SITE.buf25,{style:{color:'#C9B21E',weight:1.2,dashArray:'6 5',fill:false},interactive:false}).addTo(ACT);
   L.geoJSON(SITE.buf5,{style:{color:'#E8A317',weight:1.4,dashArray:'6 4',fill:false},interactive:false}).addTo(ACT);
   L.geoJSON(SITE.desa,{style:{color:'#FFE14D',weight:2.6,fill:false},interactive:false}).addTo(ACT);
@@ -900,7 +906,7 @@ let IMGT=0;function imgInfo(){clearTimeout(IMGT);IMGT=setTimeout(async()=>{const
 /* ---------- akses (kode ID): admin = semua HD · kode HD = satu HD · tanpa kode = mode umum · kode wilayah = SHP pengguna ---------- */
 let ALLOW=null,PR_MODE='',SITEL=null,WILL=null;
 const NAS_OK=['ringkas','panduan','sebaran','hujan','udara','satelit','cuaca','hutan','tutupan','karbon','kejadian','grafik','bekas','lahankritis','laporan','unduh'];   // alat versi seluruh Indonesia (assets/nasional.js)
-const UMUM_OK=['peta','p3d','angin','kompas','satelit','ai','lokasi','analisis','sistem','pilih','wilayah','kode','peringatan','lapor','statistik','luring'];
+const UMUM_OK=['kawasan','hayati','peta','p3d','angin','kompas','satelit','ai','lokasi','analisis','sistem','pilih','wilayah','kode','peringatan','lapor','statistik','luring','kartu','pengingat'];
 const visSites=()=>SITES.filter(x=>!ALLOW||ALLOW.has(x.id));
 const isUmum=()=>!!ALLOW&&!ALLOW.size;
 function drawSites(){if(!SITEL)return;SITEL.clearLayers();if(!ALLOW)return;
@@ -931,7 +937,10 @@ function umumInfo(){const A=window.FHAkun&&FHAkun.akses?FHAkun.akses():{mode:'um
   $$('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u;history.back();setTimeout(()=>hubGo(k),120);});}
 window.FHAkses=()=>({mode:PR_MODE,allow:ALLOW?[...ALLOW]:null,site:SITE&&SITE.id,sub:$('#abSub').textContent,will:!!WILL,umum:isUmum()});
 function masukKode(){if(window.FHAkun&&FHAkun.keluarUntukKode)FHAkun.keluarUntukKode();}
-function initMap(){
+function initMap(){try{if(window.L&&!L.Map.prototype._prAman){const ok=c=>{try{const l=L.latLng(c);return l&&isFinite(l.lat)&&isFinite(l.lng);}catch(e){return false;}};   /* peta tersembunyi (ukuran 0) dapat menghasilkan pusat NaN: abaikan, jangan galat */
+  L.Map.prototype._prAman=1;['setView','flyTo','panTo'].forEach(k=>{const f=L.Map.prototype[k];L.Map.prototype[k]=function(c,...a){if(!ok(c))return this;return f.call(this,c,...a);};});
+  const fb=L.Map.prototype.fitBounds;L.Map.prototype.fitBounds=function(b,o){try{const s=this.getSize();if(!s.x||!s.y)return this;}catch(e){}try{return fb.call(this,b,o);}catch(e){return this;}};
+  const fl=L.Map.prototype.flyToBounds;L.Map.prototype.flyToBounds=function(b,o){try{const s=this.getSize();if(!s.x||!s.y)return this;}catch(e){}try{return fl.call(this,b,o);}catch(e){return this;}};}}catch(e){}
   MAP=L.map('map',{zoomControl:false,preferCanvas:true,attributionControl:true,zoomSnap:.25});window.FHMAPA=MAP;try{window.FHHemat&&FHHemat.peta(MAP);}catch(e){}setTimeout(()=>{try{window.FHLapor&&FHLapor.peta(MAP);}catch(e){}},3500);
   {const C=FHCitra.leaflet(L);base.terbaik=C.terbaik;base.s2026=C.s2026;base.eox=C.eox;base.esri=C.esri;base.s2026.on('tileerror',()=>{if(MAP.hasLayer(base.s2026)&&!base._fb){base._fb=1;}});}
   base.osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:18,attribution:'© OpenStreetMap',updateWhenZooming:false,keepBuffer:3});
@@ -1018,7 +1027,7 @@ function detail(p){
    <div class="hd-sec">Lokasi</div>
    ${row('Zona',`<span class="zb" style="background:${css(ZCOL[i])}">${esc(ZS[i])}</span>`)}${row('Jarak ke desa',i<=1?'di dalam':N1(kmOf(p))+' km')}
    <div class="hd-r"><span>Wilayah</span><b id="hdW">memuat…</b></div>
-   ${p.pt?row('Petak patroli',esc(p.pt)):''}${p.kw?row('Fungsi kawasan',esc(p.kw)):''}${p.tl?row('Tutupan 2026',esc(p.tl)):''}${p.gb?row('Gambut',esc(p.gb)):''}${p.ev?row('ID kejadian',`<span class="num" style="font-size:12px">${esc(p.ev)}</span>`):''}
+   ${p.pt?row('Petak patroli',esc(p.pt)):''}${p.kw?row('Fungsi kawasan',esc(p.kw)):''}${p.tl?row('Tutupan 2026',esc(p.tl)):''}${p.gb?row('Gambut',esc(p.gb)):'<div class="hd-r"><span>Gambut</span><b id="hdGB">memuat…</b></div>'}<div class="hd-r"><span>Status kawasan</span><b id="hdKW" style="font-weight:600">memuat…</b></div>${p.ev?row('ID kejadian',`<span class="num" style="font-size:12px">${esc(p.ev)}</span>`):''}
    <div class="hd-sec">Angin di lokasi · saat ini</div><div id="hdA" class="hd-box"><span class="small muted">Memuat ECMWF…</span></div>
    <div class="hd-sec">Lintasan satelit berikutnya</div><div id="hdL" class="hd-box"><span class="small muted">Menghitung orbit…</span></div>
    <div class="hd-act">
@@ -1036,6 +1045,8 @@ function detail(p){
   if(window.FHTindak&&window.FHAlat&&FHAlat.akun())FHTindak.status(p.k).then(v=>{const e=$('#hdTs');if(e&&v)e.textContent='Tindak lanjut: '+v.s+(v.p?' · '+v.p:'');});
   $('#hdC').onclick=()=>openKompas({lat:p.la,lon:p.lo,label:'Arah ke titik panas · '+wibShort(p.when)});
   $('#hdW2').onclick=()=>{closeAll();go('home');setTimeout(()=>{MAP.flyTo([p.la,p.lo],Math.max(MAP.getZoom(),9),{duration:.6});windOn(true);},150);};
+  if(window.FHLapNas&&$('#hdGB'))FHLapNas.isiGambut($('#hdGB'),p.la,p.lo);
+  if($('#hdKW')){if(window.FHKawasan&&navigator.onLine!==false)FHKawasan.ringkas(p.la,p.lo).then(t=>{const e=$('#hdKW');if(e)e.textContent=t==null?'layanan Satu Peta tidak terjangkau':t;});else $('#hdKW').textContent='perlu internet';}
   if(window.FHWilayah)FHWilayah.lookup(p.la,p.lo).then(w=>{const e=$('#hdW');if(e)e.textContent=w?FHWilayah.label(w):'di luar batas desa BPS';}).catch(()=>{const e=$('#hdW');if(e)e.textContent='–';});
   if(window.FHAngin)FHAngin.at(p.la,p.lo).then(A=>{const e=$('#hdA');if(!e)return;
     e.innerHTML=`<div class="hd-wind"><div class="hd-arrow" style="transform:rotate(${A.ke}deg)"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 2l6 14-6-3.5L6 16z" fill="#1F6FC5"/></svg></div>
@@ -1052,9 +1063,11 @@ function openVerif(p){closeAll();setTimeout(()=>openPage(p?'Cek lapangan':'Temua
 function luringUI(){const el=$('#luBox');if(!el||!window.FHLuring||!SITE)return;const c=SITE.pusat_wilayah||SITE.pusat,I=FHLuring.info(),E=FHLuring.perkiraan(c[0],c[1],25);
   el.innerHTML=`<div style="display:grid;gap:10px"><div class="small">${I?`<b style="color:#2E7D32">✓ Tersimpan</b> · ${N(I.n)} ubin citra · ${new Date(I.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${I.gagal?` · ${I.gagal} gagal`:''}`:'Belum ada peta luring di HP ini.'}</div>
    <button class="btn pri full tap" id="luGo" style="width:100%">Simpan peta &amp; data ${esc(SITE.hd_nama)} (±${E.mb} MB)</button>${I?'<button class="btn full tap" id="luDel" style="width:100%">Hapus peta luring</button>':''}
-   <p class="small muted" style="margin:0">Menyimpan citra Sentinel-2 2025 (zoom 8–14, radius 25 km), titik panas, batas wilayah, prakiraan &amp; orbit satelit. Setelah itu peta, titik, kompas &amp; formulir cek lapangan tetap jalan tanpa sinyal. Citra resolusi tinggi (Esri) hanya tersimpan untuk area yang pernah dibuka, karena ketentuan layanannya melarang unduh massal.</p></div>`;
+   <p class="small muted" style="margin:0">Menyimpan citra Sentinel-2 2025 (zoom 8–14, radius 25 km), titik panas, batas wilayah, prakiraan, cuaca, peringatan perubahan hutan, laporan bulanan terbaru &amp; orbit satelit. Setelah itu peta, titik, kompas &amp; formulir cek lapangan tetap jalan tanpa sinyal. Citra resolusi tinggi (Esri) hanya tersimpan untuk area yang pernah dibuka, karena ketentuan layanannya melarang unduh massal.</p></div>`;
   $('#luGo').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();
-const files=['data/geo.json','data/hotspots.json','data/status.json','data/prakiraan.json','data/tle.json','data/wilayah/indeks.json','data/cuaca.json','data/kejadian.json','data/stats.json'];
+const sid=SITE.id,files=['data/geo.json','data/hotspots.json','data/status.json','data/prakiraan.json','data/tle.json','data/wilayah/indeks.json','data/cuaca.json','data/kejadian.json','data/stats.json',
+      ...(sid==='nangalauk'?[]:[`data/cuaca_${sid}.json`]),`data/prakiraan/fdrs_${sid}.json`,'data/hutan/peringatan.json','data/hutan/peringatan.geojson','data/hutan/kehilangan.json','data/bekas_terbakar/indeks.json','data/laporan_bulanan/indeks.json','data/musim/indeks.json',`data/rawan/${sid}.geojson`,'data/widget.json','data/iklim/indeks.json','data/iklim/enso.json','data/banjir/indeks.json','data/asap/indeks.json','data/vegetasi/indeks.json','data/bekas_modis/indeks.json',`data/bekas_modis/${sid}.geojson`,'data/rekap_musim/indeks.json'];
+    try{const B=await fetch('data/laporan_bulanan/indeks.json').then(r=>r.json());const L=B.laporan&&B.laporan[sid];const k=L&&Object.keys(L).sort().pop();if(k)files.push('data/'+L[k].berkas);}catch(x){}
     try{const w=await FHWilayah.lookup(c[0],c[1]);}catch(x){}
     await FHLuring.simpan(c[0],c[1],25,(d,t,f)=>{b.textContent=`Menyimpan… ${Math.round(d/t*100)}%`;},files);luringUI();}catch(x){b.textContent='Gagal: '+x.message;b.disabled=false;}};
   if($('#luDel'))$('#luDel').onclick=async()=>{await FHLuring.hapus();luringUI();};}
@@ -1097,7 +1110,7 @@ $('#fabWind').onclick=()=>windOn(!(WIND&&WIND.isOn()));$('#fabKompas').onclick=(
 $('#fabLayer').onclick=()=>{const cur=store.get('base','terbaik');
   openSheet(`<h3>Lapisan peta</h3><p class="sub">Peta dasar dan citra</p><div class="opts" id="lyB">${[['terbaik','Citra satelit jelas (disarankan)','Sentinel-2 bebas awan 2025 + resolusi tinggi saat diperbesar'],['esri','Citra resolusi tinggi saja','Esri 30–60 cm · tanggal rekam beda tiap lokasi'],['s2026','Sentinel-2 6 bulan terakhir','Paling baru, 10 m · bisa tertutup awan/asap'],['eox','Sentinel-2 bebas awan 2025','Mosaik tahunan EOX 10 m'],['topo','Topografi','Esri World Topo'],['osm','Jalan & pemukiman','OpenStreetMap']].map(([k,t,s])=>`<button class="optc" data-b="${k}" aria-pressed="${cur===k}"><span class="rd"></span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>
   <div class="lbl">Tambahan</div><div class="opts"><button class="optc" id="lyS2" aria-pressed="${MAP.hasLayer(base.s2)}"><span class="rd"></span><span><b>Citra Sentinel-2 10 Agustus 2026</b><small>Komposit warna asli, bebas awan, area desa</small></span></button></div>
-  <div class="lbl">Hasil analisa</div><div class="opts"><button class="optc" id="lyTCL" aria-pressed="${!!(TCL&&MAP.hasLayer(TCL))}"><span class="rd"></span><span><b>Kehilangan tutupan pohon 2001–2025</b><small>Hansen/UMD GFC v1.13 · seluruh Indonesia (merah) · Kapuas Hulu diwarnai per tahun: kuning 2001 → merah 2025</small></span></button>${isUmum()?'':`<button class="optc" id="lyPH" aria-pressed="${!!(PHL&&MAP.hasLayer(PHL))}"><span class="rd"></span><span><b>Peringatan perubahan hutan (90 hari)</b><small>Analisis PRCF untuk Hutan Desa dampingan · indikasi pembukaan/kerusakan tajuk dari Sentinel-2</small></span></button><button class="optc" id="lyBT" aria-pressed="${!!(BTL&&MAP.hasLayer(BTL))}"><span class="rd"></span><span><b>Bekas terbakar (Sentinel-2)</b><small>Analisis PRCF untuk Hutan Desa dampingan · poligon ≤ 5 km dari desa, sejak 2023</small></span></button>`}</div><p class="small muted" style="margin:6px 2px 0">Untuk seluruh Indonesia: pilih <b>Gangguan vegetasi (NASA OPERA)</b> pada daftar di bawah – mencakup pembukaan lahan, penebangan dan bekas terbakar.</p>
+  <div class="lbl">Hasil analisa</div><div class="opts"><button class="optc" id="lyTCL" aria-pressed="${!!(TCL&&MAP.hasLayer(TCL))}"><span class="rd"></span><span><b>Kehilangan tutupan pohon 2001–2025</b><small>Hansen/UMD GFC v1.13 · seluruh Indonesia (merah) · Kapuas Hulu diwarnai per tahun: kuning 2001 → merah 2025</small></span></button><button class="optc" id="lyGB" aria-pressed="${!!(window.FHLapNas&&FHLapNas.aktif('gambut',MAP))}"><span class="rd"></span><span><b>Lahan gambut</b><small>PEATMAP (Xu dkk. 2018, CC BY 4.0) · seluruh Indonesia · sebaran indikatif ± 280 m</small></span></button><button class="optc" id="lyPIP" aria-pressed="${!!(window.FHKawasan&&FHKawasan.aktif('pippib',MAP))}"><span class="rd"></span><span><b>Moratorium izin baru (PIPPIB)</b><small>Satu Peta – BIG · seluruh Indonesia</small></span></button><button class="optc" id="lyKWH" aria-pressed="${!!(window.FHKawasan&&FHKawasan.aktif('kawasan',MAP))}"><span class="rd"></span><span><b>Kawasan hutan (penetapan)</b><small>Satu Peta – BIG · fungsi HL/HP/HPT/HPK/konservasi</small></span></button><button class="optc" id="lyFEG" aria-pressed="${!!(window.FHKawasan&&FHKawasan.aktif('feg',MAP))}"><span class="rd"></span><span><b>Fungsi ekosistem gambut</b><small>Satu Peta – BIG · lindung/budidaya, skala 1:50.000</small></span></button><button class="optc" id="lyRKH" aria-pressed="${!!(window.FHKawasan&&FHKawasan.aktif('rawan',MAP))}"><span class="rd"></span><span><b>Rawan karhutla (2022)</b><small>Satu Peta – BIG · skala 1:250.000</small></span></button>${isUmum()?'':`<button class="optc" id="lyPH" aria-pressed="${!!(PHL&&MAP.hasLayer(PHL))}"><span class="rd"></span><span><b>Peringatan perubahan hutan (90 hari)</b><small>Analisis PRCF untuk Hutan Desa dampingan · indikasi pembukaan/kerusakan tajuk dari Sentinel-2</small></span></button><button class="optc" id="lyBT" aria-pressed="${!!(BTL&&MAP.hasLayer(BTL))}"><span class="rd"></span><span><b>Bekas terbakar (Sentinel-2)</b><small>Analisis PRCF untuk Hutan Desa dampingan · poligon ≤ 5 km dari desa, sejak 2023</small></span></button>`}</div><p class="small muted" style="margin:6px 2px 0">Untuk seluruh Indonesia: pilih <b>Gangguan vegetasi (NASA OPERA)</b> pada daftar di bawah – mencakup pembukaan lahan, penebangan dan bekas terbakar.</p>
   <div class="lbl">Satelit NASA &amp; model Copernicus CAMS · seluruh Indonesia</div><div class="opts" id="lyN"><button class="optc" data-n="" aria-pressed="${!NASA.id}"><span class="rd"></span><span><b>Tidak ditampilkan</b></span></button>${FHNasa.LAYERS.map(l=>`<button class="optc" data-n="${l.id}" aria-pressed="${NASA.id===l.id}"><span class="rd"></span><span><b>${l.nm}</b><small>${l.desc}</small></span></button>`).join('')}</div>
   <p class="small muted" style="margin:6px 2px 0">Sumber: NASA GIBS (pengamatan satelit harian) dan Copernicus CAMS/ECMWF (model per 3 jam, termasuk prakiraan). Tekan ▶ di panel peta untuk memutar pergerakan asap</p>
   <div class="lbl">Legenda</div><div class="small" style="display:grid;gap:6px">
@@ -1109,9 +1122,11 @@ $('#fabLayer').onclick=()=>{const cur=store.get('base','terbaik');
    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px">${['hi','md','lo'].map(k=>`<span style="display:inline-flex;gap:6px;align-items:center">${flameSVG(css(CCOL[k]),14)}Keyakinan ${({hi:'tinggi',md:'sedang',lo:'rendah'})[k]}</span>`).join('')}</div>
    <div class="small muted">Ikon api berdenyut = terdeteksi dalam 24 jam terakhir. Satelit pendeteksi tertera di detail titik.</div></div>`);
   $$('#lyB .optc').forEach(b=>b.onclick=()=>{['terbaik','s2026','eox','esri','topo','osm'].forEach(k=>MAP.removeLayer(base[k]));base[b.dataset.b].addTo(MAP);store.set('base',b.dataset.b);imgInfo();$$('#lyB .optc').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+  if($('#lyGB'))$('#lyGB').onclick=e=>{if(window.FHLapNas)FHLapNas.toggle('gambut',MAP,e.currentTarget);};
+  [['lyPIP','pippib'],['lyKWH','kawasan'],['lyFEG','feg'],['lyRKH','rawan']].forEach(([b,k])=>{if($('#'+b))$('#'+b).onclick=e=>{if(navigator.onLine===false)return toastMsg('Perlu internet');if(window.FHKawasan)FHKawasan.toggle(k,MAP,e.currentTarget);};});
   $('#lyTCL').onclick=e=>{if(!TCL)TCL=L.layerGroup([L.tileLayer('https://storage.googleapis.com/earthenginepartners-hansen/tiles/gfc_v1.13/loss_alpha/{z}/{x}/{y}.png',{maxNativeZoom:12,maxZoom:18,opacity:.9,attribution:'Hansen/UMD/Google/USGS/NASA Global Forest Change v1.13 (CC BY 4.0)'}),L.tileLayer('data/ubin/kehilangan/{z}/{x}/{y}.png',{minNativeZoom:6,maxNativeZoom:12,maxZoom:18,opacity:.95,bounds:L.latLngBounds([[0.03,111.48],[1.64,114.28]])})]);const on=!MAP.hasLayer(TCL);on?TCL.addTo(MAP):MAP.removeLayer(TCL);e.currentTarget.setAttribute('aria-pressed',String(on));};
   if($('#lyPH'))$('#lyPH').onclick=async e=>{const b=e.currentTarget;if(PHL&&MAP.hasLayer(PHL)){MAP.removeLayer(PHL);b.setAttribute('aria-pressed','false');return;}
-    if(!PHL){try{const g=await J('data/hutan/peringatan.geojson');PHL=L.geoJSON(g,{style:{color:'#FF2EBD',weight:1.5,fillColor:'#FF2EBD',fillOpacity:.5},onEachFeature:(f,l)=>l.on('click',()=>{const p=f.properties;openSheet(`<h3>Indikasi perubahan hutan</h3><p class="sub">${esc(p.hd)} · Desa ${esc(p.desa)}${p.di_hutan_desa?' · di dalam Hutan Desa':''}</p><dl class="kv"><dt>Luas petak</dt><dd>${N1(p.luas_ha)} ha</dd><dt>Periode</dt><dd>${esc(p.periode)}</dd><dt>Dibanding</dt><dd>${esc(p.dibanding)}</dd><dt>Metode</dt><dd style="font-weight:500;font-size:12.5px">${esc(p.metode)}</dd></dl><a class="btn pri full tap" style="width:100%" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${l.getBounds().getCenter().lat},${l.getBounds().getCenter().lng}">Rute untuk cek lapangan</a>`);})});}catch(x){return;}}
+    if(!PHL){try{const g=await J('data/hutan/peringatan.geojson');PHL=L.geoJSON(g,{style:f=>f.properties.baru?{color:'#DC2626',weight:2.5,fillColor:'#EF4444',fillOpacity:.6}:{color:'#FF2EBD',weight:1.5,fillColor:'#FF2EBD',fillOpacity:.5},onEachFeature:(f,l)=>l.on('click',()=>{const p=f.properties;openSheet(`<h3>Indikasi perubahan hutan</h3><p class="sub">${esc(p.hd)} · Desa ${esc(p.desa)}${p.di_hutan_desa?' · di dalam Hutan Desa':''}</p><dl class="kv"><dt>Luas petak</dt><dd>${N1(p.luas_ha)} ha</dd>${p.pertama_terdeteksi?`<dt>Pertama terdeteksi</dt><dd>${esc(p.pertama_terdeteksi)}${p.baru?' · <b style="color:#DC2626">baru</b>':''}</dd>`:''}<dt>Periode</dt><dd>${esc(p.periode)}</dd><dt>Dibanding</dt><dd>${esc(p.dibanding)}</dd><dt>Metode</dt><dd style="font-weight:500;font-size:12.5px">${esc(p.metode)}</dd></dl><a class="btn pri full tap" style="width:100%" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${l.getBounds().getCenter().lat},${l.getBounds().getCenter().lng}">Rute untuk cek lapangan</a>`);})});}catch(x){return;}}
     PHL.addTo(MAP);b.setAttribute('aria-pressed','true');};
   if($('#lyBT'))$('#lyBT').onclick=async e=>{const b=e.currentTarget;if(BTL&&MAP.hasLayer(BTL)){MAP.removeLayer(BTL);b.setAttribute('aria-pressed','false');return;}
     if(!BTL){try{const g=await J('data/bekas_terbakar/bekas_terbakar.geojson');const C={'rendah–sedang':'#FFB000','sedang–tinggi':'#FF6A00','tinggi':'#D7191C'};
@@ -1123,7 +1138,7 @@ $('#fabLayer').onclick=()=>{const cur=store.get('base','terbaik');
 
 /* ---------- lokasi Hutan Desa ---------- */
 const AN_CACHE={};
-function prMount(){if(window.FHLokasiSaya&&$('#lsBox'))FHLokasiSaya.mount($('#lsBox'));{let u=false;try{u=isUmum();}catch(e){}if($('#prBox'))$('#prBox').style.display=u?'none':'';if(u)return;}if(!window.FHPeringatan||!$('#prBox'))return;FHPeringatan.mount($('#prBox'),{akun:()=>{const u=window.FHAkun&&FHAkun.user();return u&&u.token?{id:u.id,token:u.token,email:u.email}:null;},situs:SITES.map(x=>({id:x.id,nama:x.hd_nama})),aktif:SITE?SITE.id:null});}
+function prMount(){if(window.FHLokasiSaya&&$('#lsBox'))FHLokasiSaya.mount($('#lsBox'));const WS=(()=>{try{return isUmum()&&window.FHWilSaya&&FHWilSaya.aktif()?FHWilSaya.site():null;}catch(e){return null;}})();{let u=false;try{u=isUmum()&&!WS;}catch(e){}if($('#prBox'))$('#prBox').style.display=u?'none':'';if(u)return;}if(!window.FHPeringatan||!$('#prBox'))return;FHPeringatan.mount($('#prBox'),{akun:()=>{const u=window.FHAkun&&FHAkun.user();return u&&u.token?{id:u.id,token:u.token,email:u.email}:null;},situs:WS?[{id:WS.id,nama:WS.hd_nama}]:SITES.map(x=>({id:x.id,nama:x.hd_nama})),aktif:WS?WS.id:SITE?SITE.id:null});}
 async function baraData(){   // seluruh data aplikasi yang relevan → konteks Bara Api (+ ringkasan untuk sapaan)
   const L=[],now=Date.now(),wib=t=>new Date(t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB',f1=x=>x==null||isNaN(x)?'-':(+x).toLocaleString('id-ID',{maximumFractionDigits:1});
   const KL=(FC&&FC.kelas)||['Rendah','Sedang','Tinggi','Ekstrem'];
@@ -1167,10 +1182,16 @@ function applySite(id,fly){
   $('#v-lap').dataset.sub=SITE.hd_nama+' · PDF, Word, CSV';if(CUR==='lap')$('#abSub').textContent=$('#v-lap').dataset.sub;
   $('#v-data').dataset.sub=SITE.hd_nama;if(CUR==='data')$('#abSub').textContent=SITE.hd_nama;
   $('#v-fc').dataset.sub=SITE.hd_nama+' · BMKG & ECMWF';if(CUR==='fc')$('#abSub').textContent=$('#v-fc').dataset.sub;
-  siteLayers();if(MAP){if(fly)MAP.flyToBounds(B.r25,{...PADV,duration:.9});else MAP.fitBounds(B.r25,PADV);}FI=0;
+  siteLayers();if(MAP){const vis=MAP.getContainer().offsetWidth>0&&MAP.getContainer().offsetHeight>0;   /* peta tersembunyi (Dasbor/Beranda): diposisikan saat peta dibuka */
+   if(!vis){MAPSEEN=false;if(!MAP._loaded)MAP.setView([SITE.pusat[0],SITE.pusat[1]],10,{animate:false});}else if(fly)MAP.flyToBounds(B.r25,{...PADV,duration:.9});else MAP.fitBounds(B.r25,PADV);}FI=0;
   CUACA=CUACAS[SITE.id]||null;getCuaca().then(()=>dataMocks());
   if(STATUS){renderMap();statusCard();downloads();dataMocks();renderFC();}
+  try{if(CUR==='dash')hubRender();}catch(e){}   /* Dasbor ikut berganti ke Hutan Desa yang dipilih */
+  widgetSet();
 }
+/* widget layar utama Android: Hutan Desa terpilih (hanya akun Hutan Desa; mode umum/SHP → ringkasan Indonesia) */
+function widgetSet(){try{const P=window.FH_ASLI&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Perangkat;if(!P||!P.widget)return;let u=true;try{u=isUmum();}catch(e){}
+  P.widget({situs:!u&&SITE?SITE.id:'',bahasa:window.FHLang&&FHLang.get()==='en'?'en':'id'}).catch(()=>{});}catch(e){}}
 function getCuaca(){const id=SITE.id;if(CUACAS[id]){CUACA=CUACAS[id];return Promise.resolve(CUACA);}
   return J(id==='nangalauk'?'data/cuaca.json':`data/cuaca_${id}.json`).then(c=>{CUACAS[id]=c;if(SITE.id===id)CUACA=c;return c;}).catch(()=>null);}
 function siteSheet(){
@@ -1296,7 +1317,7 @@ function renderFC(){
 let FCMODE='desa',LXINIT=false;
 const LXOPT=()=>({hotspots:ALL,onMap:lxMap,searchEl:$('#fcSearch')});
 function fcPick(loc){fcMode('saya',true);LXINIT=true;$('#segSaya').textContent='Lokasi dicari';setBar('Cuaca · '+(loc.label||'').split(',')[0],'ECMWF · CAMS · FDRS',false);FHLokasi.at($('#lxBody'),LXOPT(),loc);}
-function fcGps(){fcMode('saya',true);LXINIT=true;$('#segSaya').textContent='Lokasi saya';FHLokasi.refresh($('#lxBody'),LXOPT());}
+function fcGps(){fcMode('saya',true);LXINIT=true;$('#segSaya').textContent='Lokasi saya';if(window.FHLokasi)FHLokasi.refresh($('#lxBody'),LXOPT());}
 document.addEventListener('DOMContentLoaded',()=>{if(window.FHCari)FHCari.box($('#fcSearch'),{placeholder:'Cari cuaca desa, kecamatan, kota…',onPick:fcPick,onGps:fcGps});});
 function fcMode(m,skip){FCMODE=m;$$('.seg2 button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===m)));$('.seg2').classList.toggle('r',m==='saya');
   $('#fcBody').hidden=m!=='desa';$('#lxBody').hidden=m!=='saya';$('#v-fc').scrollTop=0;
@@ -1386,19 +1407,20 @@ const IC={
  admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="9" rx="2"/><rect x="13.5" y="3" width="7.5" height="5" rx="2"/><rect x="13.5" y="11" width="7.5" height="10" rx="2"/><rect x="3" y="15" width="7.5" height="6" rx="2"/></svg>',
  sistem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="a-pulse-l" d="M2 12h4l2.5-6 4 12 2.5-6H22"/></svg>',
  satelit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><g class="a-orbit"><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="currentColor"/><path d="M8 12H3M21 12h-5" stroke-width="3"/></g><circle cx="12" cy="12" r="9.5" opacity=".35" stroke-dasharray="2 3"/></svg>'};
+Object.assign(IC,{kawasan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>',hayati:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20c0-6 3-10 10-13-1 7-4 11-10 13z"/><path d="M7 20c2-4 4-6 7-8"/><circle cx="6" cy="7" r="2"/></svg>',siaga:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".8" fill="currentColor"/></svg>',prakmusim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13c1.5 1.4 2 2.4 2 3.3a2 2 0 0 1-4 0c0-.9.5-1.9 2-3.3z"/></svg>',kering:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M12 1.5v1.5M12 13v1.5M5.5 8H4M20 8h-1.5M7.4 3.4l1 1M15.6 3.4l-1 1"/><path d="M3 20l3-3 3 2 3-4 3 3 3-2 3 4"/></svg>',banjir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15"/><path d="M3 19c2 0 2-1.5 4.5-1.5S10 19 12 19s2-1.5 4.5-1.5S19 19 21 19"/><path d="M12 3v8M9 8l3 3 3-3"/></svg>',asap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-3 3-3 3-6s-2-4-2-4"/><path d="M10 15c0-3 3-3 3-6s-2-4-2-4"/><path d="M3 19h14l-3-2M17 19l-3 2"/></svg>',bekasarsip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M12 12c1.6 1.5 2.2 2.6 2.2 3.6a2.2 2.2 0 0 1-4.4 0c0-1 .6-2.1 2.2-3.6z"/></svg>',vegetasi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z"/><path d="M5 21l8-8"/></svg>',rekapmusim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-5M15 17v-2"/></svg>',musimapi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>',rawan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>'});
 try{if(window.FHIkon3D)FHIkon3D.pasang(IC);}catch(e){}   // ikon menu bergaya 3D (assets/ikon3d.js)
 const SECT={pengaturan:['Profil','Akun & pengaturan'],peringatan:['Peringatan dini','Notifikasi HP & email'],unduh:['Unduh data','CSV · SHP · GeoJSON · KML'],patroli:['Laporan patroli','Temuan & cek lapangan'],luring:['Peta luring','Tanpa sinyal'],sistem:['Status sistem','Pembaruan · basis data · sumber NASA']};
 let INFOSEC=null;
 function bukaSec(sec){INFOSEC=sec;go('info');pushLayer(()=>go('dash',false));setBar(SECT[sec][0],SECT[sec][1],true);}
-const HD_ALAT=['patroli','tindak','indikator','karbon','tutupan','lahankritis','unduhpeta','analisis','hutan','bekas','grafik'];
-function hubGo(k){if(k==='kode')return masukKode();if(k==='lapor'&&window.FHLaporPage){try{FHAlat.pakai(k);}catch(e){}return FHLaporPage.open();}if(k==='statistik'&&window.FHVerifStat){try{FHAlat.pakai(k);}catch(e){}return FHVerifStat.open();}if(k==='luring'&&isUmum()&&window.FHLuringUmum){try{FHAlat.pakai(k);}catch(e){}return FHLuringUmum.open();}if(isUmum()&&window.FHNasional&&FHNasional.punya(k)){try{FHAlat.pakai(k);}catch(e){}return FHNasional.buka(k);}if(isUmum()&&!UMUM_OK.includes(k))return umumInfo();try{FHAlat.pakai(k);}catch(e){}window.FH_ALAT_HD=HD_ALAT.includes(k)?k:null;const P=x=>{if(!SITE)return chooser(true);const run=()=>PAGES[x]&&PAGES[x]();if(['grafik','kejadian','cuaca'].includes(x)&&!(STATS&&EVENTS&&CUACA)){toastMsg('Memuat data…');Promise.resolve(loadHist()).then(run).catch(()=>toastMsg('Data belum dapat dimuat. Periksa internet.'));}else run();};
+const HD_ALAT=['siaga','prakmusim','kering','banjir','asap','bekasarsip','vegetasi','rekapmusim','musimapi','rawan','patroli','tindak','indikator','karbon','tutupan','lahankritis','unduhpeta','analisis','hutan','bekas','grafik'];
+function hubGo(k){if(k==='kode')return masukKode();if(k==='hayati'){try{FHAlat.pakai(k);}catch(e){}return window.FHHayati&&FHHayati.buka();}if(k==='kawasan'){try{FHAlat.pakai(k);}catch(e){}return window.FHKawasan&&FHKawasan.buka();}if(isUmum()&&window.FHWilSaya&&FHWilSaya.bisa(k)){try{FHAlat.pakai(k);}catch(e){}return FHWilSaya.buka(k);}if(k==='lapor'&&window.FHLaporPage){try{FHAlat.pakai(k);}catch(e){}return FHLaporPage.open();}if(k==='statistik'&&window.FHVerifStat){try{FHAlat.pakai(k);}catch(e){}return FHVerifStat.open();}if(k==='luring'&&isUmum()&&window.FHLuringUmum){try{FHAlat.pakai(k);}catch(e){}return FHLuringUmum.open();}if(isUmum()&&window.FHNasional&&FHNasional.punya(k)){try{FHAlat.pakai(k);}catch(e){}return FHNasional.buka(k);}if(isUmum()&&!UMUM_OK.includes(k))return umumInfo();try{FHAlat.pakai(k);}catch(e){}window.FH_ALAT_HD=HD_ALAT.includes(k)?k:null;const P=x=>{if(!SITE)return chooser(true);const run=()=>PAGES[x]&&PAGES[x]();if(['grafik','kejadian','cuaca'].includes(x)&&!(STATS&&EVENTS&&CUACA)){toastMsg('Memuat data…');Promise.resolve(loadHist()).then(run).catch(()=>toastMsg('Data belum dapat dimuat. Periksa internet.'));}else run();};
   ({ringkas:()=>window.FHNasional&&FHNasional.buka('ringkas'),panduan:()=>window.FHNasional&&FHNasional.buka('panduan'),peta:()=>go('home'),p3d:()=>{go('home');setTimeout(()=>$('#fab3d').click(),250);},sebaran:()=>P('sebaran'),kejadian:()=>P('kejadian'),
     angin:()=>{go('home');setTimeout(()=>{if($('#fabWind').getAttribute('aria-pressed')!=='true')$('#fabWind').click();},250);},kompas:()=>openKompas(),ai:()=>go('ai'),
     satelit:()=>{const p=ALL.slice().sort((a,b)=>b.when-a.when)[0];if(p)detail(p);else go('home');},
     cuaca:()=>go('fc'),hujan:()=>P('cuaca'),udara:()=>P('udara'),
     lokasi:()=>{go('fc');setTimeout(()=>{const b=[...document.querySelectorAll('#v-fc button')].find(x=>/Lokasi saya/.test(x.textContent));if(b)b.click();},300);},
     hutan:()=>P('hutan'),bekas:()=>P('bekas'),analisis:()=>P('analisis'),grafik:()=>P('grafik'),
-    peringatan:()=>bukaSec('peringatan'),cek:()=>openVerif(null),patroli:()=>window.FHSmart&&FHSmart.bisa()?FHSmart.open():window.FHPatroli?FHPatroli.open():bukaSec('patroli'),tindak:()=>window.FHTindak&&FHTindak.open(),admin:()=>window.FHAdmin&&FHAdmin.open(),indikator:()=>window.FHIndikator&&FHIndikator.open(),karbon:()=>window.FHKarbon&&FHKarbon.open(),tutupan:()=>window.FHTutupan&&FHTutupan.open(),lahankritis:()=>window.FHLahanKritis&&FHLahanKritis.open(),unduhpeta:()=>window.FHUnduhPeta&&FHUnduhPeta.open(),laporan:()=>go('lap'),unduh:()=>bukaSec('unduh'),tim:()=>window.FHTim&&FHTim.open(),luring:()=>bukaSec('luring'),sistem:()=>bukaSec('sistem')})[k]();}
+    peringatan:()=>bukaSec('peringatan'),cek:()=>openVerif(null),patroli:()=>window.FHSmart&&FHSmart.bisa()?FHSmart.open():window.FHPatroli?FHPatroli.open():bukaSec('patroli'),tindak:()=>window.FHTindak&&FHTindak.open(),admin:()=>window.FHStudio&&FHStudio.tingkat()?FHStudio.open():window.FHAdmin&&FHAdmin.open(),indikator:()=>window.FHIndikator&&FHIndikator.open(),karbon:()=>window.FHKarbon&&FHKarbon.open(),tutupan:()=>window.FHTutupan&&FHTutupan.open(),lahankritis:()=>window.FHLahanKritis&&FHLahanKritis.open(),unduhpeta:()=>window.FHUnduhPeta&&FHUnduhPeta.open(),laporan:()=>go('lap'),bulanan:()=>window.FHBulanan&&FHBulanan.open(),musimapi:()=>window.FHMusimRawan&&FHMusimRawan.kalender(),prakmusim:()=>window.FHIklim&&FHIklim.prakiraan(),kering:()=>window.FHIklim&&FHIklim.kering(),siaga:()=>window.FHIklim&&FHIklim.siaga(),banjir:()=>window.FHIklim&&FHIklim.banjir(),asap:()=>window.FHIklim&&FHIklim.asap(),bekasarsip:()=>window.FHIklim&&FHIklim.bekasArsip(),vegetasi:()=>window.FHIklim&&FHIklim.vegetasi(),rekapmusim:()=>window.FHIklim&&FHIklim.rekap(),rawan:()=>window.FHMusimRawan&&FHMusimRawan.rawan(),rencana:()=>window.FHMusimRawan&&FHMusimRawan.rencana(),pengingat:()=>window.FHPengingat&&FHPengingat.open(),kartu:()=>window.FHKartu&&FHKartu.open(),banding:()=>window.FHBanding&&FHBanding.open(),unduh:()=>bukaSec('unduh'),tim:()=>window.FHTim&&FHTim.open(),luring:()=>bukaSec('luring'),sistem:()=>bukaSec('sistem')})[k]();}
 function wxIkon(kode,hujan){const k=+kode||0;
   if(k>=95)return '<svg class="wx" viewBox="0 0 64 64"><g class="a-drift"><path d="M18 40h28a10 10 0 0 0 1-20 14 14 0 0 0-27 3 9 9 0 0 0-2 17z" fill="#CBD5E1"/></g><path class="a-blink" d="M33 40l-5 10h6l-4 10" stroke="#FDE047" stroke-width="3.5" fill="none" stroke-linejoin="round"/></svg>';
   if(k>=51||hujan>=1)return '<svg class="wx" viewBox="0 0 64 64"><g class="a-drift"><path d="M18 38h28a10 10 0 0 0 1-20 14 14 0 0 0-27 3 9 9 0 0 0-2 17z" fill="#E2E8F0"/></g><g class="a-rain" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"><path d="M24 44l-3 7M33 44l-3 7M42 44l-3 7"/></g></svg>';
@@ -1406,14 +1428,14 @@ function wxIkon(kode,hujan){const k=+kode||0;
   if(k>=2)return '<svg class="wx" viewBox="0 0 64 64"><g class="a-spin" style="transform-origin:24px 24px"><circle cx="24" cy="24" r="9" fill="#FDE047"/><path d="M24 8v5M24 35v5M8 24h5M35 24h5M12.7 12.7l3.5 3.5M31.8 31.8l3.5 3.5M12.7 35.3l3.5-3.5M31.8 16.2l3.5-3.5" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/></g><g class="a-drift"><path d="M24 50h24a9 9 0 0 0 1-18 12 12 0 0 0-23 2.5 8 8 0 0 0-2 15.5z" fill="#F1F5F9"/></g></svg>';
   return '<svg class="wx" viewBox="0 0 64 64"><g class="a-spin" style="transform-origin:32px 32px"><circle cx="32" cy="32" r="12" fill="#FDE047"/><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M15 49l5-5M44 20l5-5" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/></g></svg>';}
 const HUB_G=[
- ['Pemantauan','Titik panas & kebakaran',[['ringkas','Indonesia hari ini','#F87171','#9F1239'],['peta','Peta','#3B82F6','#1E3A8A'],['p3d','Peta 3D','#6366F1','#3730A3'],['sebaran','Sebaran titik','#F97316','#C2410C'],['kejadian','Kejadian api','#EF4444','#991B1B'],['angin','Angin','#22D3EE','#0E7490'],['kompas','Kompas','#A78BFA','#6D28D9'],['satelit','Lintasan satelit','#94A3B8','#334155'],['ai','Bara Api','#FB923C','#C2410C'],['panduan','Panduan','#FCD34D','#B45309']]],
- ['Cuaca & iklim','BMKG · ECMWF · CAMS',[['cuaca','Prakiraan','#60A5FA','#1D4ED8'],['hujan','Cuaca & musim api','#38BDF8','#0369A1'],['udara','Kualitas udara','#94A3B8','#475569'],['lokasi','Cuaca lokasi saya','#2DD4BF','#0F766E']]],
- ['Hutan & karbon','Data satelit resmi',[['hutan','Tutupan hutan','#4ADE80','#166534'],['bekas','Bekas terbakar','#FB923C','#9A3412'],['analisis','Analisis lahan & karbon','#34D399','#047857'],['tutupan','Tutupan lahan','#84CC16','#365314'],['lahankritis','Lahan kritis','#F97316','#7C2D12'],['unduhpeta','Unduh data spasial','#A78BFA','#4C1D95'],['karbon','Emisi karbon (FREL)','#22C55E','#14532D'],['grafik','Grafik & rekap','#F472B6','#9D174D'],['indikator','Indikator program','#A3E635','#3F6212']]],
- ['Lapangan & data','Tim patroli & pelaporan',[['peringatan','Peringatan dini','#F87171','#B91C1C'],['lapor','Lapor kejadian','#FDBA74','#B45309'],['statistik','Statistik verifikasi','#5EEAD4','#0F766E'],['cek','Cek lapangan','#FB7185','#9F1239'],['patroli','Patroli & temuan','#FBBF24','#B45309'],['tindak','Tindak lanjut kejadian','#F43F5E','#881337'],['laporan','Laporan PDF','#A3A3A3','#404040'],['unduh','Unduh data','#2DD4BF','#0F766E'],['luring','Peta luring','#FACC15','#A16207'],['sistem','Status sistem','#4ADE80','#15803D']]]];
+ ['Pemantauan','Titik panas & kebakaran',[['siaga','Indeks Siaga Desa','#F87171','#7F1D1D'],['ringkas','Indonesia hari ini','#F87171','#9F1239'],['peta','Peta','#3B82F6','#1E3A8A'],['p3d','Peta 3D','#6366F1','#3730A3'],['sebaran','Sebaran titik','#F97316','#C2410C'],['kejadian','Kejadian api','#EF4444','#991B1B'],['rawan','Titik rawan berulang','#FB923C','#9A3412'],['angin','Angin','#22D3EE','#0E7490'],['asap','Arah asap','#CBD5E1','#475569'],['kompas','Kompas','#A78BFA','#6D28D9'],['satelit','Lintasan satelit','#94A3B8','#334155'],['ai','Bara Api','#FB923C','#C2410C'],['panduan','Panduan','#FCD34D','#B45309']]],
+ ['Cuaca & iklim','BMKG · ECMWF · CAMS',[['cuaca','Prakiraan','#60A5FA','#1D4ED8'],['hujan','Cuaca & musim api','#38BDF8','#0369A1'],['musimapi','Kalender musim api','#F87171','#991B1B'],['prakmusim','Prakiraan musim api','#FB923C','#9A3412'],['kering','Kekeringan','#FBBF24','#92400E'],['banjir','Debit sungai & banjir','#38BDF8','#1E3A8A'],['udara','Kualitas udara','#94A3B8','#475569'],['lokasi','Cuaca lokasi saya','#2DD4BF','#0F766E']]],
+ ['Hutan & karbon','Data satelit resmi',[['hutan','Tutupan hutan','#4ADE80','#166534'],['vegetasi','Kesehatan vegetasi','#86EFAC','#14532D'],['bekas','Bekas terbakar','#FB923C','#9A3412'],['bekasarsip','Arsip area terbakar','#F97316','#7C2D12'],['analisis','Analisis lahan & karbon','#34D399','#047857'],['tutupan','Tutupan lahan','#84CC16','#365314'],['lahankritis','Lahan kritis','#F97316','#7C2D12'],['unduhpeta','Unduh data spasial','#A78BFA','#4C1D95'],['karbon','Emisi karbon (FREL)','#22C55E','#14532D'],['grafik','Grafik & rekap','#F472B6','#9D174D'],['indikator','Indikator program','#A3E635','#3F6212'],['hayati','Keanekaragaman hayati','#34D399','#065F46'],['kawasan','Status kawasan & izin','#FBBF24','#78350F']]],
+ ['Lapangan & data','Tim patroli & pelaporan',[['peringatan','Peringatan dini','#F87171','#B91C1C'],['lapor','Lapor kejadian','#FDBA74','#B45309'],['statistik','Statistik verifikasi','#5EEAD4','#0F766E'],['cek','Cek lapangan','#FB7185','#9F1239'],['patroli','Patroli & temuan','#FBBF24','#B45309'],['rencana','Rencana patroli','#60A5FA','#1E40AF'],['pengingat','Pengingat patroli','#A78BFA','#5B21B6'],['tindak','Tindak lanjut kejadian','#F43F5E','#881337'],['laporan','Laporan PDF','#A3A3A3','#404040'],['bulanan','Laporan bulanan & tahunan','#F472B6','#9D174D'],['rekapmusim','Rekap musim api','#FDA4AF','#9F1239'],['kartu','Kartu status (WA)','#4ADE80','#166534'],['unduh','Unduh data','#2DD4BF','#0F766E'],['luring','Peta luring','#FACC15','#A16207'],['sistem','Status sistem','#4ADE80','#15803D']]]];
 const HUB_IMG={'Pemantauan':['sungai','55%'],'Cuaca & iklim':['danau','30%'],'Hutan & karbon':['hutan','45%'],'Lapangan & data':['menara','40%']};
-const HUB_ADMIN=['Admin','Khusus admin PRCF',[['tim','Tim lapangan','#38BDF8','#1D4ED8'],['admin','Dasbor admin','#818CF8','#3730A3']]];
-const HUB_BARU=['lapor','statistik','ringkas','panduan','tutupan','karbon','lahankritis','unduhpeta','indikator'];
-const HUB_SUB={ringkas:'Per provinsi & kabupaten',panduan:'Membaca data & cegah api',peta:'Titik panas terkini',p3d:'Medan & lereng',sebaran:'Kepadatan per zona',kejadian:'Riwayat sejak 2001',angin:'Arah asap & api',kompas:'Arah ke titik',satelit:'Jadwal satelit lewat',ai:'Asisten AI',
+const HUB_ADMIN=['Studio','Pengelola Pantau Rimbak',[['tim','Tim lapangan','#38BDF8','#1D4ED8'],['admin','Studio','#818CF8','#3730A3'],['banding','Perbandingan Hutan Desa','#F59E0B','#92400E']]];
+const HUB_BARU=['kawasan','hayati','siaga','prakmusim','kering','banjir','asap','bekasarsip','vegetasi','rekapmusim','musimapi','rawan','rencana','pengingat','kartu','banding','bulanan','lapor','statistik','ringkas','panduan','tutupan','karbon','lahankritis','unduhpeta','indikator'];
+const HUB_SUB={kawasan:'Kawasan hutan · PIPPIB · gambut · izin',hayati:'Spesies tercatat · GBIF · IUCN',siaga:'Status risiko api hari ini',prakmusim:'6 bulan · El Niño/La Niña',kering:'Hari tanpa hujan & tanah',banjir:'Prakiraan 30 hari · GloFAS',asap:'Lintasan asap 24 jam',bekasarsip:'MODIS 2001–sekarang',vegetasi:'Kehijauan & kekeringan daun',rekapmusim:'Ringkasan & PDF per musim',musimapi:'Bulan rawan & kapan bersiap',rawan:'Lokasi terbakar ≥ 3 tahun',rencana:'Titik tujuan + GPX/KML',pengingat:'Bunyi di HP walau tanpa sinyal',kartu:'Gambar status siap dibagikan',banding:'Semua Hutan Desa berdampingan',bulanan:'PDF otomatis bulanan & tahunan',ringkas:'Per provinsi & kabupaten',panduan:'Membaca data & cegah api',peta:'Titik panas terkini',p3d:'Medan & lereng',sebaran:'Kepadatan per zona',kejadian:'Riwayat sejak 2001',angin:'Arah asap & api',kompas:'Arah ke titik',satelit:'Jadwal satelit lewat',ai:'Asisten AI',
   cuaca:'14 hari ke depan',hujan:'Curah hujan & musim',udara:'PM2.5 & asap',lokasi:'Di posisi Anda',hutan:'Kehilangan tutupan',bekas:'Citra Sentinel-2',analisis:'Karbon 2001–2025',tutupan:'KLHK/Kemenhut 2025 · per tahun',lahankritis:'Peta 2022 · prioritas rehabilitasi',unduhpeta:'SHP · GeoJSON · per tahun',karbon:'Rumus FREL · ekspor Excel',grafik:'Tren tahunan',indikator:'Ringkasan Hutan Desa ini',
   peringatan:'Notifikasi HP',lapor:'Asap · api · pembukaan lahan',statistik:'Hasil cek lapangan',cek:'Verifikasi titik',patroli:'Temuan & rekap jejak',tindak:'Status penanganan',laporan:'PDF · Word · CSV',unduh:'SHP · GeoJSON · KML',luring:'Tanpa sinyal',sistem:'Pembaruan tiap 3 jam',tim:'Posisi tim',admin:'Pengguna & pemakaian'};
 let HUB_OPEN=null,HUB_ANIM=true, HUB_HT=null, HUB_CLK=null;
@@ -1437,6 +1459,7 @@ function hubUmum(el){   // mode umum / wilayah sendiri: tanpa data Hutan Desa da
   const SUBU={ringkas:'Per provinsi & kabupaten',panduan:'Membaca data & cegah api',peta:'Titik api NASA · seluruh Indonesia',sebaran:'7 hari · di sekitar lokasi Anda',kejadian:'Arsip FIRMS sejak 2016 · per SHP',angin:'ECMWF · seluruh Indonesia',kompas:'Arah & matahari',cuaca:'Cuaca di lokasi Anda',hujan:'ERA5 sejak 2001 · lokasi Anda',udara:'PM2.5 CAMS · lokasi Anda',hutan:'Hansen/UMD · per SHP',bekas:'Hansen & NASA OPERA',analisis:'Unggah SHP · seluruh Indonesia',tutupan:'GLAD UMD & ESA WorldCover',lahankritis:'Indikasi dari data terbuka',karbon:'GFW & FREL · per SHP',grafik:'Arsip FIRMS · per SHP',laporan:'PDF dari Analisis area',unduh:'PDF & CSV analisis'};
   el.querySelectorAll('[data-sub]').forEach(e=>{const k=e.dataset.sub;e.classList.remove('v');e.textContent=SUBU[k]!=null?SUBU[k]:(UMUM_OK.includes(k)||NAS_OK.includes(k)?e.textContent:'Khusus Hutan Desa dampingan');});
   el.querySelectorAll('.hx-t[data-hub]').forEach(t=>{if(!UMUM_OK.includes(t.dataset.hub)&&!NAS_OK.includes(t.dataset.hub)){t.classList.add('hx-lock');t.title='Khusus program Hutan Desa dampingan PRCF (perlu kode ID)';}});
+  try{window.FHWilSaya&&FHWilSaya.hub(el);}catch(e){}
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>hubGo(b.dataset.u));
 }
 function hubRender(){const el=$('#hub');if(!el)return;
@@ -1481,11 +1504,14 @@ function hubRender(){const el=$('#hub');if(!el)return;
     if(buka){sec.classList.add('open');h.setAttribute('aria-expanded','true');HUB_OPEN=sec.dataset.g;setTimeout(()=>{const v=document.getElementById('v-dash'),r=sec.getBoundingClientRect();if(r.bottom>innerHeight-40||r.top<70)v.scrollBy({top:r.top-110,behavior:'smooth'});},320);}else HUB_OPEN=null;};});
   /* nilai hidup di kartu */
   const sub=(k,t)=>{let u=false;try{u=isUmum();}catch(e){}if(u)return;const e=el.querySelector(`[data-sub="${k}"]`);if(e&&t){e.textContent=t;e.classList.add('v');}};   // mode umum: tanpa nilai Hutan Desa
-  sub('peta',`${st.r25} titik ≤25 km · 7 hari`);if(H)sub('cuaca',`${n1(H.tmaks)}° · hujan ${n1(H.hujan)} mm`);if(pm!=null)sub('udara',`PM2.5 ${pm} · ${un||''}`);if(H)sub('angin',`maks ${n1(H.angin_maks)} km/jam`);
+  sub('peta',`${st.r25} titik ≤25 km · 7 hari`);try{window.FHIklim&&FHIklim.beranda(el,sub);}catch(e){}if(H)sub('cuaca',`${n1(H.tmaks)}° · hujan ${n1(H.hujan)} mm`);if(pm!=null)sub('udara',`PM2.5 ${pm} · ${un||''}`);if(H)sub('angin',`maks ${n1(H.angin_maks)} km/jam`);
   try{if(window.FHVerif)FHVerif.all().then(L=>{const n=(L||[]).filter(r=>!r.terkirim).length;if(n)sub('cek',`${n} laporan menunggu sinyal`);}).catch(()=>{});}catch(e){}
   hubHutan(SITE.id).then(A=>{const h=A&&A.hutan;if(!h||!document.getElementById('hxHut'))return;$('#hxHut').innerHTML=`${n1(h.hutan_tersisa_2025_ha)}<em>ha</em>`;$('#hxHutS').textContent=`${n1(h.persen_hilang)}% hilang sejak 2000 · Hansen GFC`;
     const ys=Object.entries(h.kehilangan_per_tahun_ha||{}).slice(-12),m=Math.max(.01,...ys.map(x=>x[1]));const hb=$('#hxHutB');if(hb)hb.outerHTML=`<div class="hx-spark">${ys.map(([y,v])=>`<i class="${v>0?'on':''}" title="${y}: ${n1(v)} ha" style="height:${Math.max(8,v/m*100)}%;${v>0?'background:#F87171':''}"></i>`).join('')}</div>`;
     sub('hutan',`${n1(h.hutan_tersisa_2025_ha)} ha hutan tersisa`);if(A.karbon)sub('analisis',`Fluks bersih ${n1(A.karbon.fluks_bersih_per_tahun_tCO2e)} tCO₂e/thn`);});
+  {const sid=SITE.id;J('data/hutan/peringatan.json').then(P=>{const h=P&&P.lokasi&&P.lokasi[sid];if(!h||h.status!=='selesai'||SITE.id!==sid)return;
+    sub('peringatan',h.petak_baru>0?`Hutan: ${n1(h.luas_baru_ha)} ha bukaan baru · cek lapangan`:`Hutan: ${n1(h.luas_berubah_ha||0)} ha indikasi · ${(h.dicek_utc||'').slice(8,10)}/${(h.dicek_utc||'').slice(5,7)}`);}).catch(()=>{});
+   J('data/laporan_bulanan/indeks.json').then(B=>{const L=B&&B.laporan&&B.laporan[sid];if(!L||SITE.id!==sid)return;const k=Object.keys(L).sort().pop();if(k)sub('bulanan',`Terbaru: ${['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+k.slice(5)]} ${k.slice(0,4)} · ${L[k].titik_25km} titik`);}).catch(()=>{});}
   hubSlide(el);
   clearInterval(HUB_CLK);HUB_CLK=setInterval(()=>{const c=document.getElementById('hxClock');if(c)c.textContent=jam();else clearInterval(HUB_CLK);},20000);
   if(el.classList.contains('anim'))el.querySelectorAll('[data-n]').forEach(e=>{const N=+e.dataset.n;if(!(N>1))return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);e.textContent=Math.round(N*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);});
@@ -1824,6 +1850,10 @@ if('serviceWorker' in navigator){const HAD=!!navigator.serviceWorker.controller;
 <script src="assets/titik_id.js?v=62"></script>
 <script src="assets/web_peta.js?v=1"></script>
 <script src="assets/nasional.js?v=2"></script>
+<script src="assets/lapisan_nasional.js?v=2"></script>
+<script src="assets/hayati.js?v=2"></script>
+<script src="assets/kawasan.js?v=4"></script>
+<script src="assets/cuaca_lokasi.js?v=2"></script>
 <script src="assets/lokasi_saya.js?v=1"></script>
 <script src="assets/beranda.js?v=62"></script>
 <script>window.FH_VERIF_URL=window.FH_VERIF_URL||'https://script.google.com/macros/s/AKfycbwQz_--p7liI6ig1X6jsDCbdpElAJahItVrnVQqxkqBzLJLzvSJojk8eUSEHWzJgY-PoQ/exec';/* URL Apps Script penerima laporan verifikasi lapangan */</script>
@@ -1831,25 +1861,32 @@ if('serviceWorker' in navigator){const HAD=!!navigator.serviceWorker.controller;
 <script src="assets/luring.js?v=62"></script>
 <script src="assets/analisis.js?v=64"></script>
 <script src="assets/bara.js?v=62"></script>
-<script src="assets/peringatan.js?v=64"></script>
+<script src="assets/peringatan.js?v=67"></script>
 <script src="assets/peta_ecmwf.js?v=62"></script>
 <script src="assets/peta3d.js?v=62"></script>
 <script src="assets/unduh.js?v=62"></script>
 <script src="assets/native.js?v=62"></script>
 <script src="assets/posisi.js?v=62"></script>
-<script src="assets/tim.js?v=62"></script>
+<script src="assets/tim.js?v=63"></script>
 <script src="assets/alat.js?v=62"></script>
-<script src="assets/patroli.js?v=62"></script>
-<script src="assets/smart.js?v=65"></script>
+<script src="assets/patroli.js?v=63"></script>
+<script src="assets/smart.js?v=66"></script>
 <script src="assets/tindak.js?v=63"></script>
 <script src="assets/lapor.js?v=1"></script>
-<script src="assets/fitur_umum.js?v=1"></script>
-<script src="assets/admin.js?v=62"></script>
+<script src="assets/fitur_umum.js?v=3"></script>
+<script src="assets/admin.js?v=64"></script>
+<script src="assets/studio.js?v=7"></script>
 <script src="assets/indikator.js?v=62"></script>
 <script src="assets/model_klhk.js?v=62"></script>
 <script src="assets/karbon.js?v=62"></script>
 <script src="assets/tutupan.js?v=62"></script>
 <script src="assets/lahankritis.js?v=62"></script>
+<script src="assets/bulanan.js?v=3"></script>
+<script src="assets/musim_rawan.js?v=2"></script>
+<script src="assets/kartu_pengingat.js?v=1"></script>
+<script src="assets/iklim_lanjut.js?v=3"></script>
+<script src="assets/wilayah_umum.js?v=4"></script>
+<script src="assets/wilayah_alat.js?v=4"></script>
 <script src="assets/unduhpeta.js?v=62"></script>
 <script src="assets/shp.js?v=62"></script>
 </body>

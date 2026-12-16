@@ -32,6 +32,10 @@ def gabung_poligon(geojson):
     """GeoJSON (Multi)Polygon → satu geometri sah. Poligon yang berbagi tepi/bertumpuk (grid, kelas tutupan lahan) digabung
     per bagian lalu di-union, sehingga tidak ada bagian yang terbuang oleh perbaikan geometri (make_valid pada MultiPolygon
     berisi poligon bersentuhan menghasilkan GeometryCollection, dan buffer(0) atas koleksi itu kehilangan sebagian luas)."""
+    if isinstance(geojson, str): geojson = json.loads(geojson)
+    t = (geojson or {}).get("type")
+    if t == "FeatureCollection": geojson = {"type": "GeometryCollection", "geometries": [f["geometry"] for f in geojson.get("features", []) if f.get("geometry")]}
+    elif t == "Feature": geojson = geojson.get("geometry") or {}
     g0 = shape(geojson)
     bagian = list(g0.geoms) if hasattr(g0, "geoms") else [g0]
     poli = []

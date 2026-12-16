@@ -19,7 +19,9 @@ FITUR UTAMA
 • Analisis wilayah: unggah batas area (SHP) untuk menghitung kehilangan tutupan pohon (Hansen/UMD), tutupan lahan, stok dan emisi karbon, serta riwayat titik panas. Hasil dapat diunduh sebagai laporan PDF dan tabel.
 • Lapisan peta satelit NASA dan Copernicus, angin, lintasan satelit, dan kompas.
 • Bara Api, asisten AI untuk pertanyaan perhutanan sosial, peraturan, dan status konservasi satwa. Jawaban soal peraturan dirujuk ke teks resmi peraturan perundang-undangan.
-• Untuk tim lapangan: pencatatan patroli yang tetap berjalan tanpa sinyal, dan berbagi lokasi yang sepenuhnya opsional.
+• Untuk tim lapangan: pencatatan patroli yang tetap berjalan tanpa sinyal, ekspor jalur & temuan ke GPX/KML (Google Earth, Avenza, QGIS), dan berbagi lokasi yang sepenuhnya opsional.
+• Peringatan perubahan tutupan hutan sepekan sekali dari citra Sentinel-2, serta laporan bulanan PDF otomatis per Hutan Desa dampingan.
+• 5 pilihan widget layar utama (jam, ubin status, cuaca & prakiraan, grafik titik panas, bahaya api 7 hari) dengan latar tembus ke wallpaper.
 • Tersedia dalam Bahasa Indonesia dan Inggris.
 
 SUMBER DATA
@@ -42,11 +44,15 @@ Hapus akun: https://erikprcfi.github.io/hotspot-fire-prcf/hapus-akun.html
 - grafis-fitur-1024x500.png – grafis fitur 1024 × 500 px
 - tangkapan-1 … tangkapan-6 – tangkapan layar ponsel 1080 × 1920 px (9:16)
 
-## Catatan unggah versi 2.0.0 (aplikasi asli, kode 3)
-- Berkas: AAB rilis (`PantauRimbak-…-rilis.aab`) ditandatangani dengan kunci unggah Anda; ID `org.prcfindonesia.pantaurimbak`, targetSdk 36.
+## Catatan unggah versi 2.3.0 (kode 7) – pakai berkas ini, bukan 2.2.0
+- Berkas: `PantauRimbak-2.3.0-playstore.aab` (ditandatangani kunci distribusi PRCF). Perbaikan pembaruan otomatis (paket kini dikirim dengan checksum SHA-256 yang diwajibkan komponen pembaruan) + 10 fitur baru versi isi 2.3.
+- Catatan rilis (ID): "Kalender musim api, titik rawan berulang, rencana patroli GPX/KML, pengingat patroli, kartu status WhatsApp, laporan tahunan PDF, peringatan hujan lebat, serta perbaikan pembaruan otomatis."
+
+## Catatan unggah versi 2.2.0 (aplikasi asli, kode 6)
+- Berkas: `PantauRimbak-2.2.0-playstore.aab` (sudah ditandatangani kunci distribusi PRCF = kunci unggah); ID `org.prcfindonesia.pantaurimbak`, targetSdk 36.
 - Aplikasi berjalan tanpa Chrome dan tanpa sinyal (seluruh kode di dalam APK). Data diambil dari server Pantau Rimbak saat ada sinyal; pembaruan tampilan/fitur (HTML/JS) diunduh dari server resmi dan dipakai saat aplikasi dibuka berikutnya (sesuai kebijakan Google Play untuk kode yang dijalankan di WebView).
 - Deklarasi izin di Play Console:
-  - **Lokasi latar belakang / layanan latar depan jenis lokasi**: dipakai HANYA saat anggota tim patroli menyalakan "Bagikan lokasi" (notifikasi tampil selama berjalan). Siapkan video singkat: buka Patroli → nyalakan berbagi lokasi → notifikasi muncul → matikan.
+  - **Layanan latar depan jenis lokasi** (aplikasi TIDAK meminta izin lokasi latar belakang): dipakai HANYA saat anggota tim patroli menyalakan "Bagikan lokasi" (notifikasi tampil selama berjalan). Siapkan video singkat: buka Patroli → nyalakan berbagi lokasi → notifikasi muncul → matikan.
   - **Kamera**: foto laporan warga & cek lapangan (opsional).
   - **Notifikasi**: peringatan titik panas di lokasi tersimpan & status berbagi lokasi.
 - Keamanan data (Data safety): lokasi (opsional, tim patroli & laporan warga), foto (laporan), email & nama (akun), log galat teknis; semua dienkripsi saat dikirim (HTTPS); pengguna dapat meminta penghapusan akun (hapus-akun.html).

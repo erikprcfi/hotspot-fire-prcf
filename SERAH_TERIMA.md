@@ -195,3 +195,85 @@ Live ke main bila semua uji lulus.
 - Server analisis (21 Nov, sore): `gabung_poligon()` – poligon bersentuhan/bertumpuk di-union per bagian (sebelumnya grid 1.437 ha terhitung 747 ha; kawasan/tutupan lahan kehilangan 12–17% luas). `titik_panas.tahun_tidak_tersedia` mencakup semua tahun tanpa data.
 - Uji: cabang `uji-analisis` (workflow uji-analisis.yml; hasil di uji/hasil & uji/hasil-awal) – 11 SHP lengkap semua bagian; 4 SHP multi-poligon diuji ulang setelah perbaikan (luas & titik panas 2016–2026 benar).
 - Emulator Android tanpa KVM tidak dapat dipakai menguji (boot gagal/terlalu lambat); uji APK = isi www di Chromium dengan Capacitor tiruan (uji_asli.js 15/15) + pemeriksaan isi APK (config tanpa server.url, plugin, versi).
+
+### 22 Nov – Perbaikan dari uji HP pengguna + halaman unduhan
+- GALAT KRITIS (aplikasi asli): Capacitor berjalan di https://localhost → akun.js menganggap "mode uji" (UJI) → login tak pernah dikirim ke server ("Tidak ada sinyal" padahal WiFi) & mode tamu/akun tanpa kode menampilkan data Hutan Desa PRCF. Diperbaiki: UJI/LOKAL hanya bila !FH_ASLI (akun.js, pelengkap.js). Paket pembaruan otomatis membawa perbaikan ke APK yang sudah terpasang.
+- Area aman: semua env(safe-area-inset-*) → var(--safe-area-inset-*, env(...)) (nilai disuntik SystemBars Capacitor) – teks tak lagi tertimpa bilah status.
+- unduh/ = halaman unduhan resmi (https://erikprcfi.github.io/hotspot-fire-prcf/unduh/), APK rilis 2.0.0 ditandatangani KUNCI DISTRIBUSI (pantau-rimbak-distribusi.jks, alias pantaurimbak – disimpan pengguna, TIDAK di repo). pasang.html → dialihkan ke unduh/. APK lama FireHotspot-PRCF.apk dihapus.
+- Uji lengkap (scratchpad/uji/uji_lengkap.js): website (HTTPS tiruan via route, host bukan localhost) & aplikasi asli (Capacitor tiruan) × tamu/akun tanpa kode/akun+SHP (11 SHP) × setiap alat hub; pemeriksaan: galat JS, teks NaN/undefined, tidak ada data HD PRCF di mode umum/SHP, nama wilayah SHP tampil.
+- Catatan uji: http non-localhost bukan "secure context" → crypto.subtle tidak ada → login gagal (artefak uji, bukan galat produksi). Gunakan HTTPS.
+- Uji analisis final (cabang uji-analisis, uji/hasil): 11/11 SHP lengkap, luas konsisten, titik panas 2016–2026 tanpa celah; tampilan hasil 11/11 konsistensi 8/8, PDF & CSV.
+
+## Pembaruan 22 November 2026 (sore) – siap unggah Play Store
+- AAB Play Store `PantauRimbak-2.0.0-playstore.aab` (kode 3, versi isi 202611221449) ditandatangani kunci distribusi (sidik jari SHA-256 81:F9:3F:…:7C:EF) – kunci ini menjadi kunci unggah Play Console.
+- `assets/asli.js` v3: bila sudah ada salinan data (HP/bawaan APK), aplikasi menunggu server paling lama 1,5 dtk → data tampil ≤ 2 dtk walau sinyal lemah/tidak ada.
+- `update.yml`: pipeline FIRMS dicoba ulang setelah 2 menit bila server NASA tidak menjawab; publikasi GitHub Pages dicoba ulang dengan jeda 60 dtk dan 180 dtk.
+- `pantau.py`: memeriksa `unduh/PantauRimbak.apk` dan paket pembaruan otomatis.
+- Uji: uji_lengkap run 3–5 (web + aplikasi asli, 11 SHP) total 1.332 pembukaan alat, 0 masalah; uji_asli 15/15; validasi 679 berkas data, 0 masalah.
+
+## Pembaruan 23 November 2026 (malam) – versi 2.1.0
+- **Uji harian otomatis** (`.github/workflows/uji-harian.yml`, tiap hari ±02.20 WIB): `tes/uji_harian.js` (web + isi APK; tamu, akun tanpa kode, admin ganti Hutan Desa, 4 wilayah SHP sintetis; semua alat dibuka; KML; laporan bulanan; widget), `tes/uji_asli.js` (tanpa sinyal, sinyal lemah, pembaruan otomatis), `tes/validasi_data.py`. Gagal → issue "Uji harian" (email GitHub ke pemilik repo), tertutup otomatis bila lulus lagi.
+- **Laporan bulanan PDF** per Hutan Desa (`scripts/laporan_bulanan.py`, langkah di update.yml; hanya bulan yang sudah lewat, tidak menimpa): `data/laporan_bulanan/<id>/<YYYY-MM>.pdf` + `indeks.json`. Menu "Laporan bulanan" (assets/bulanan.js) khusus akun Hutan Desa.
+- **Peringatan perubahan hutan sepekan sekali** (sebelumnya sebulan): petak baru ditandai `baru` + `pertama_terdeteksi`; `scripts/peringatan.py` mengirim notifikasi jenis `hutan` bila bukaan baru ≥ 1 ha (push, email, umpan notifikasi lokal APK). Peta: petak baru merah.
+- **Paket luring** kini juga menyimpan cuaca & FDRS per Hutan Desa, peringatan hutan, laporan bulanan terbaru.
+- **Ekspor KML** temuan & jalur patroli (patroli.js) dan SMART (smart.js).
+- **Widget layar utama Android** (`StatusWidget.java`, `res/layout/widget_status.xml`, `res/xml/widget_status_info.xml`; data `data/widget.json` dari `scripts/ringkas_widget.py`, aturan status sama dengan aplikasi). Plugin `Perangkat.widget({situs, bahasa})` dipanggil saat Hutan Desa/akses berubah; mode umum/SHP → ringkasan Indonesia.
+- APK/AAB 2.1.0 (kode 5).
+
+## Pembaruan 23 November 2026 (malam) – versi 2.2.0: 5 pilihan widget
+- Widget (latar transparan, teks berbayangan agar terbaca di wallpaper apa pun): `StatusWidget` (ubin status 6 kotak; nama kelas lama dipertahankan), `WidgetJam` (jam digital pil + status), `WidgetCuaca` (cuaca hari ini + prakiraan 5 hari), `WidgetGrafik` (angka besar + grafik batang 7 hari, digambar Bitmap), `WidgetBahaya` (7 pil bahaya api). Data & logika bersama: `WidgetData.java`, `WidgetDasar.java`; tata letak `res/layout/widget_*.xml`, gaya `values/widget_gaya.xml`.
+- `data/widget.json` kini juga berisi cuaca hari ini, prakiraan 7 hari, titik panas harian 7 hari per Hutan Desa, dan nasional (harian + 3 provinsi teratas).
+- Pratinjau tampilan dibuat dengan Paparazzi (layoutlib Android) di proyek terpisah – tidak disimpan di repositori.
+- APK/AAB 2.2.0 (kode 6).
+
+## Pembaruan 25 November 2026 – versi isi 2.3 (10 fitur, tanpa APK baru)
+1. **Kalender musim api** (`scripts/musim_rawan.py` → `data/musim/indeks.json`; menu `musimapi`): rata-rata/median/maks deteksi ≤25 km per bulan 2016–2025, peluang ≤25/≤5 km, normal hujan, kategori (puncak ≥15% porsi tahunan, tinggi ≥8%, sedang ≥3%), bulan musim, mulai bersiap.
+2. **Peringatan hujan lebat** (`scripts/peringatan.py` jenis `hujan`): prakiraan ≥50 mm/hari (BMKG: lebat 50–100, sangat lebat 100–150, ekstrem >150) 1–3 hari ke depan; sekali per lokasi per tanggal.
+3. **Kartu status WhatsApp** (`assets/kartu_pengingat.js` FHKartu; menu `kartu`): PNG 1080×1350 dari `data/widget.json`; tamu/umum → ringkasan Indonesia.
+4. **Laporan tahunan PDF** (`scripts/laporan_tahunan.py` → `data/laporan_tahunan/`; tampil di menu Laporan bulanan & tahunan). Laporan bulanan/tahunan kini dibuat tanggal 2 (data hari terakhir lengkap).
+5. **Ringkasan mingguan email** (`scripts/ringkasan_mingguan.py`, Senin 06–12 WIB, sekali per pekan via Apps Script `pekerja_peringatan`; state `data/peringatan/mingguan.json`; `--coba` untuk pratinjau).
+6. **Pemantau kecepatan**: `tes/kecepatan.js` di uji harian (situs langsung, sinyal baik ≤10 dtk, 3G lambat ≤45 dtk / kunjungan ulang ≤15 dtk) + cek waktu respons di `scripts/pantau.py`.
+7. **Titik rawan berulang** (`data/rawan/<id>.geojson`, sel 0,01°, ≥3 tahun berbeda 2016–2025; menu `rawan`, lapisan peta).
+8. **Rencana patroli otomatis** (FHMusimRawan.rencana; menu `rencana`): titik panas 7 hari ≤5 km + petak perubahan hutan + titik rawan ≤5 km, urutan tetangga terdekat dari GPS/pusat desa, GPX/KML, kompas ke tujuan.
+9. **Pengingat patroli** (FHPengingat; menu `pengingat`, khusus APK): LocalNotifications 8 pekan ke depan, dijadwal ulang tiap aplikasi dibuka, saran patroli ekstra bila prakiraan bahaya Tinggi/Ekstrem. ID notifikasi 880000–880999.
+10. **Perbandingan Hutan Desa** (FHBanding; menu admin `banding`): 7 hari, 2 bulan laporan terakhir dengan tren, perubahan hutan, laporan warga (`FHUmumPost` statistik_verifikasi).
+- Perbaikan: riwayat lapisan (`pushLayer`/`closeAll` di app.html) tidak lagi meleset bila halaman baru dibuka sesaat setelah `closeAll()` (sebelumnya bisa keluar dari aplikasi/muat ulang).
+- Uji harian kini juga memeriksa fitur-fitur di atas.
+
+## Pembaruan 25 November 2026 – APK/AAB 2.3.0 (kode 7): perbaikan pembaruan otomatis
+- Penyebab: komponen pembaruan (@capgo/capacitor-updater 8.54) MEWAJIBKAN `checksum` (SHA-256 heksadesimal paket) pada `download()`; kode lama tidak mengirimnya sehingga semua unduhan paket ditolak di HP ("Failed to download from …" / "Checksum required"). Uji lama tidak menangkap karena tiruan Capacitor tidak meniru syarat ini.
+- Perbaikan: `assets/asli.js` mengirim `checksum: terbaru.json.sha256`, mencoba ulang 3× bila sinyal putus, dan menampilkan alasan galat lengkap di Profil → Versi aplikasi.
+- Uji: tiruan di `tes/uji_asli.js` kini menolak unduhan tanpa checksum SHA-256 / tanpa https (kode lama terbukti GAGAL, kode baru LULUS); `scripts/pantau.py` memeriksa SHA-256 paket di situs = `terbaru.json`.
+- HP dengan APK 2.2.0 harus memasang APK 2.3.0 sekali (kode pembaruan lama ada di dalam APK); setelah itu pembaruan otomatis berjalan.
+
+## Pembaruan 25 November 2026 (malam) – versi isi 2.4: 8 fitur iklim & kesiagaan (tanpa APK baru)
+- **Indeks Siaga Desa** (Pemantauan; juga tampil di Beranda): poin dari FWI, hari tanpa hujan, kelembapan tanah ERA5-Land, titik panas 72 jam, vegetasi MODIS, prakiraan musim api → Aman/Waspada/Siaga/Awas; notifikasi saat naik ke Siaga/Awas. `scripts/iklim.py` → `data/iklim/indeks.json`.
+- **Prakiraan musim api 6 bulan** (Cuaca & iklim): pola 2016–2025 + ECMWF SEAS5 + ENSO NOAA (ONI & Niño 3.4 mingguan) + pengaruh El Niño lokal (MODIS 2001–2025).
+- **Kekeringan**: hari tanpa hujan (kelas BMKG, ERA5 + prakiraan) & kelembapan tanah 7–28 cm ERA5-Land vs 2011–2025 (`data/iklim/tanah_<lokasi>.json`, inkremental).
+- **Debit sungai & banjir 30 hari** (GloFAS, Copernicus): ambang periode ulang 2/5/20 tahun (Gumbel); notifikasi. `scripts/banjir.py`.
+- **Arah asap**: lintasan 24 jam dari titik panas ≤ 100 km (angin ECMWF), perkiraan tiba di desa; notifikasi. `scripts/asap.py`.
+- **Arsip area terbakar MODIS MCD64A1 2001–sekarang** & **Kesehatan vegetasi MOD13Q1/MYD13Q1 (NDVI, NBR)** via Microsoft Planetary Computer. `scripts/modis_arsip.py` (sekali sehari, inkremental). Catatan: beberapa bulan MCD64A1 tidak tersedia di salinan arsip (ditandai `bulan_hilang`).
+- **Rekap musim api** + PDF 3 musim terakhir. `scripts/rekap_musim.py` → `data/rekap_musim/`.
+- Uji: `tes/uji_harian.js` memeriksa 8 halaman baru (admin) & penguncian mode umum/SHP; `tes/validasi_data.py` memeriksa konsistensi data baru.
+
+## 2.5 – Wilayah SHP pengguna umum: semua fitur otomatis (26 Nov 2026)
+- `scripts/wilayah_umum.py` (langkah di `update.yml`, tiap ± 3 jam, bukan saat push): untuk setiap wilayah SHP yang analisisnya selesai, menjalankan skrip yang sama dengan Hutan Desa (prakiraan & FDRS, kalender musim api & titik rawan, arsip MODIS & vegetasi, iklim/Indeks Siaga, banjir GloFAS, arah asap, rekap musim) di folder sementara, lalu menyimpan paket ke server (`pekerja_dinamis`). Data pengguna tidak masuk repo; log Actions hanya angka.
+- Peringatan dini wilayah SHP (aturan sama dengan Hutan Desa) dikirim ke pelanggan `shp-<aid>`; status terkirim disimpan di paket (privat).
+- `assets/wilayah_umum.js` (`FHWilSaya`): memilih wilayah / ruang kerja (`ruang_daftar`), mengambil paket (`wilayah_dinamis`), menyimpannya untuk luring, membuka 11 alat (Indeks Siaga, prakiraan musim api, kekeringan, banjir, asap, arsip area terbakar, vegetasi, rekap, kalender, titik rawan, rencana patroli), status 7 hari di Beranda, lembar "Wilayah & tim" (tambah/keluarkan anggota, undangan email).
+- Uji: `tes/paket_wilayah_uji.json.gz` = paket wilayah sintetis (Kalteng_berlubang); skenario SHP di uji harian memeriksa seluruh alat.
+
+## 2.6 – Alat tambahan wilayah SHP & Studio (26 Nov 2026 malam)
+- `assets/wilayah_alat.js` (`FHWilAlat`, tombol "Laporan & data" di Beranda wilayah SHP): laporan PDF dibuat di HP (jsPDF), riwayat titik panas per tahun + pola bulanan, ekspor KML/GeoJSON/GPX/CSV (batas, titik panas tahun ini, titik rawan, piksel MODIS), peta luring wilayah (FHLuring, EOX S2 cloudless), bandingkan wilayah ruang kerja.
+- Pekerja: `riwayat` per tahun di paket; ringkasan mingguan email wilayah SHP tiap Senin pagi WIB (pelanggan `shp-<aid>` dengan email aktif), status pekan di `_cache.mingguan`.
+- Studio: status galat (aktif / sudah diperbaiki / muncul lagi; daftar PERBAIKAN di `HAL.galat`), grafik galat per pekan, sebaran versi aplikasi pengguna (akun.js kini mengirim `2026.11b/<versi isi>` dari `versi.json`).
+- Cuaca di lokasi saya dipulihkan (`assets/cuaca_lokasi.js`, modul FHLokasi yang hilang sejak 15 Nov); pengaman peta NaN di `initMap`.
+- Uji harian: memeriksa cuaca lokasi (GPS), alat wilayah, unduhan PDF/KML/GPX/GeoJSON/CSV (web & aplikasi); HTTP 429 Open-Meteo dari mesin uji dicatat, bukan galat.
+
+## 2.7 – Analisis nasional baru (27 Nov 2026 dini hari)
+- **Gambut nasional**: `scripts/gambut_build.py` → `data/gambut/` (PEATMAP Xu dkk. 2018, CC BY 4.0; ubin PNG 1°, kisi 0,0025°). `assets/lapisan_nasional.js` (`FHLapNas`): lapisan peta, nilai titik (detail titik panas), dipakai pekerja untuk profil gambut wilayah SHP.
+- **Keanekaragaman hayati**: `assets/hayati.js` (`FHHayati`, ubin "Keanekaragaman hayati", semua pengguna): GBIF langsung dari HP; status IUCN (GBIF), CITES (`data/bara/cites`), dilindungi P.106/2018 (`data/hayati/dilindungi.json` dari `scripts/hayati_build.py`). Tanpa koordinat.
+- **Pekerja wilayah SHP** (`scripts/wilayah_umum.py`): perubahan hutan Sentinel-2 mingguan (`peringatan_hutan.run_site`, kini zona UTM & ubin Hansen otomatis seluruh Indonesia), radar Sentinel-1 RTC (MPC) mingguan, bekas terbakar Sentinel-2 per musim (`bekas_terbakar.analyse`), peta tahunan Hansen (GeoTIFF base64 + GeoJSON tahun terbaru ≤ 0,5 MB), genangan JRC GSW, karbon biomassa HGB 2010 (nilai × 0,1 = Mg C/ha), tinggi tajuk Meta/WRI (≤ 100.000 ha), analisis lahan & karbon dihitung ulang saat sidik data (`versi_data_analisis`) berubah, laporan bulanan email (tanggal 1–3). Anggaran waktu satelit `S2_MENIT` (18 mnt/putaran); wilayah > 300.000 ha tidak dianalisis 20 m.
+- Peringatan dini: kejadian hutan (Sentinel-2) & radar (`sensor: radar`) untuk wilayah SHP.
+- Klien `assets/wilayah_alat.js`: menu Laporan & data → Profil lahan, Perubahan hutan (+radar), Bekas terbakar 20 m, ekspor tambahan (GeoTIFF Hansen, petak hutan/radar, bekas S2). Paket hanya diunduh ulang bila > 2,5 jam (hemat kuota).
+- Studio → Sistem: tombol "Uji akses layanan peta KLHK" (geoportal tidak dapat dihubungi dari GitHub/kontainer; perlu uji dari jaringan Indonesia sebelum fitur status kawasan/PIPPIB).
+- Belum: emisi api CAMS GFAS (perlu kunci gratis Copernicus ADS), status kawasan/PIPPIB (menunggu hasil uji akses KLHK).

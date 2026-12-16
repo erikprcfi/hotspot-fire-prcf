@@ -40,7 +40,49 @@ jobs:
           ANALISIS_KEY: ${{ secrets.ANALISIS_KEY }}
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
           AKUN_URL: https://script.google.com/macros/s/AKfycbxlGnyedmPby29Fu_UFnJR_sW2GPQ-RuaV7LWcqfAU3X0VOrVvN4xahwLWH6nsTYiph/exec
-        run: python scripts/pipeline.py
+        # server NASA kadang tidak menjawab sesaat → coba lagi sekali setelah 2 menit sebelum dinyatakan gagal
+        run: python scripts/pipeline.py || (sleep 120 && python scripts/pipeline.py)
+      - name: Arsip MODIS – area terbakar 2001–sekarang & kesehatan vegetasi (sekali sehari)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: python scripts/modis_arsip.py
+      - name: Iklim – ENSO, hari tanpa hujan, kelembapan tanah, prakiraan musim api & Indeks Siaga Desa
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/iklim.py
+      - name: Prakiraan debit sungai & banjir 30 hari (GloFAS, sekali sehari)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/banjir.py
+      - name: Perkiraan arah asap dari titik panas baru
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/asap.py
+      - name: Pulihkan paket wilayah SHP sebelumnya (cache terenkripsi)
+        if: github.event_name != 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wilayah_cache
+          key: wilayah-paket-${{ github.run_id }}
+          restore-keys: |
+            wilayah-paket-
+      - name: Analisis otomatis wilayah SHP pengguna (semua fitur, data disimpan di server – tidak di repo)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 40
+        env:
+          WILAYAH_CACHE: /tmp/wilayah_cache   # paket lama terenkripsi (Fernet, kunci dari ANALISIS_KEY); nama berkas = hash
+          ANALISIS_KEY: ${{ secrets.ANALISIS_KEY }}
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+          AKUN_URL: https://script.google.com/macros/s/AKfycbxlGnyedmPby29Fu_UFnJR_sW2GPQ-RuaV7LWcqfAU3X0VOrVvN4xahwLWH6nsTYiph/exec
+        run: pip install -q reportlab==4.2.5 matplotlib==3.9.2 cryptography && python scripts/wilayah_umum.py
+      - name: Simpan paket wilayah SHP (cache terenkripsi)
+        if: always() && github.event_name != 'push'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/wilayah_cache
+          key: wilayah-paket-${{ github.run_id }}
       - name: Peringatan dini otomatis (notifikasi HP & email)
         if: github.event_name != 'push'
         continue-on-error: true
@@ -49,20 +91,43 @@ jobs:
           ANALISIS_KEY: ${{ secrets.ANALISIS_KEY }}
           AKUN_URL: https://script.google.com/macros/s/AKfycbxlGnyedmPby29Fu_UFnJR_sW2GPQ-RuaV7LWcqfAU3X0VOrVvN4xahwLWH6nsTYiph/exec
         run: pip install -q cryptography && python scripts/peringatan.py
+      - name: Ringkasan mingguan lewat email (Senin pagi WIB, sekali per pekan)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          ANALISIS_KEY: ${{ secrets.ANALISIS_KEY }}
+          AKUN_URL: https://script.google.com/macros/s/AKfycbxlGnyedmPby29Fu_UFnJR_sW2GPQ-RuaV7LWcqfAU3X0VOrVvN4xahwLWH6nsTYiph/exec
+        run: python scripts/ringkasan_mingguan.py
+      - name: Kalender musim api & titik rawan berulang (arsip 2016–2025)
+        continue-on-error: true
+        run: python scripts/musim_rawan.py
       - name: Bekas terbakar dari Sentinel-2 (bertahap, maks. 20 menit per run)
         if: github.event_name != 'push'
         continue-on-error: true
         timeout-minutes: 30
         run: python scripts/bekas_terbakar.py --menit 20
-      - name: Peringatan perubahan hutan dari Sentinel-2 (sebulan sekali per lokasi)
+      - name: Peringatan perubahan hutan dari Sentinel-2 (sepekan sekali per lokasi)
         if: github.event_name != 'push'
         continue-on-error: true
         timeout-minutes: 30
         run: python scripts/peringatan_hutan.py
+      - name: Laporan bulanan & tahunan PDF per Hutan Desa (untuk bulan/tahun yang sudah lewat)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: pip install -q reportlab==4.2.5 matplotlib==3.9.2 && python scripts/laporan_bulanan.py && python scripts/laporan_tahunan.py
+      - name: Rekap musim api PDF (otomatis 7 hari setelah musim berakhir)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: pip install -q reportlab==4.2.5 matplotlib==3.9.2 && python scripts/rekap_musim.py
       - name: Ringkasan titik panas per provinsi & kabupaten (Indonesia hari ini)
         continue-on-error: true
         timeout-minutes: 5
         run: python scripts/ringkas_nasional.py
+      - name: Ringkasan widget layar utama (aplikasi Android)
+        continue-on-error: true
+        run: python scripts/ringkas_widget.py
       - name: Simpan perubahan data
         run: |
           git config user.name "pantau-api-bot"
@@ -84,9 +149,19 @@ jobs:
       - id: deploy0
         continue-on-error: true   # situs ±490 MB: GitHub Pages kadang perlu > 10 menit (batas maksimum deploy-pages) → coba sekali lagi
         uses: actions/deploy-pages@v4
-      - id: deploy
+      - name: Jeda sebelum mencoba ulang publikasi
         if: steps.deploy0.outcome == 'failure'
+        run: sleep 60   # API GitHub kadang belum "melihat" paket situs yang baru diunggah
+      - id: deploy1
+        if: steps.deploy0.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Jeda kedua
+        if: steps.deploy0.outcome == 'failure' && steps.deploy1.outcome == 'failure'
+        run: sleep 180
+      - id: deploy
+        if: steps.deploy0.outcome == 'failure' && steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url || steps.deploy0.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy1.outputs.page_url || steps.deploy0.outputs.page_url }}
