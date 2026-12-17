@@ -1,5 +1,5 @@
 {
- "terakhir_cek_utc": "2026-12-16T19:54:16Z",
+ "terakhir_cek_utc": "2026-12-17T02:57:27Z",
  "titik_baru": 0,
  "arsip_tahunan_diperbarui": 0,
  "jumlah_catatan": 79958,
@@ -58,10 +58,10 @@
    "doi": "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Wed, 16 Dec 2026 19:44:02 GMT",
-   "ukuran_byte": 932966,
-   "sha256": "24b4a0a2642668d380e48beb38f84752e66ce477af63ac9caa2a0975c7748545",
-   "baris_total": 11143,
+   "last_modified": "Thu, 17 Dec 2026 02:42:59 GMT",
+   "ukuran_byte": 962669,
+   "sha256": "9144e236ebe5deb7b96b6e67c1841ac6b59f51307d25fad226a76a94386433e1",
+   "baris_total": 11497,
    "baris_di_kotak": 3
   },
   {
@@ -71,10 +71,10 @@
    "doi": "10.5067/VIIRS/VJ214IMG_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Wed, 16 Dec 2026 19:48:58 GMT",
-   "ukuran_byte": 919057,
-   "sha256": "0b78e2265f5801beaf9f8f234e85b0c7ce2ca42d1f76c30c9d313c10e52215c5",
-   "baris_total": 10968,
+   "last_modified": "Thu, 17 Dec 2026 02:46:09 GMT",
+   "ukuran_byte": 935589,
+   "sha256": "04754d890f6ab5383f237469841eab49b5305b3f70b11df4580c0723f8dff489",
+   "baris_total": 11165,
    "baris_di_kotak": 2
   },
   {
@@ -84,14 +84,18 @@
    "doi": "10.5067/FIRMS/MODIS/MCD14DL.NRT.0061",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Wed, 16 Dec 2026 19:51:31 GMT",
-   "ukuran_byte": 94921,
-   "sha256": "89c4724f5829b647c574718c40651c44903a40b8e17d4401f849b5f140cc3c39",
-   "baris_total": 1235,
+   "last_modified": "Thu, 17 Dec 2026 02:48:12 GMT",
+   "ukuran_byte": 95768,
+   "sha256": "753bdecf8fa997d0842490259e4a17f5a83601fb15d06403129ef9c2ce650a9d",
+   "baris_total": 1246,
    "baris_di_kotak": 2
   }
  ],
  "cakupan": {
+  "SP MODIS Terra/Aqua 1 km": [
+   "2001-02-25",
+   "2026-08-31"
+  ],
   "SP VIIRS S-NPP 375 m": [
    "2012-01-29",
    "2026-08-21"
@@ -99,10 +103,6 @@
   "SP VIIRS NOAA-20 375 m": [
    "2018-04-01",
    "2026-08-12"
-  ],
-  "SP MODIS Terra/Aqua 1 km": [
-   "2001-02-25",
-   "2026-08-31"
   ],
   "SP VIIRS NOAA-21 375 m": [
    "2026-01-13",
@@ -127,24 +127,6 @@
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-12-14T09:20:00Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
-   {
-    "t": "2026-12-14T12:13:03Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
-   {
-    "t": "2026-12-14T14:07:29Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-12-14T16:44:58Z",
     "baru": 0,
@@ -270,14 +252,32 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-12-16T21:58:39Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
+   },
+   {
+    "t": "2026-12-17T00:07:16Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
+   },
+   {
+    "t": "2026-12-17T02:57:27Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
   "latensi_median_jam": 3.7,
   "latensi_n": 46,
   "arsip_terverifikasi": 48,
-  "hari_cuaca": 9480,
-  "jumlah_pembaruan_tercatat": 481
+  "hari_cuaca": 9481,
+  "jumlah_pembaruan_tercatat": 484
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
