@@ -95,7 +95,7 @@ async function muatDi(B, A) {
   if (navigator.onLine === false) { B.innerHTML = `<div class="fa-card"><p>${I('Perlu internet untuk memeriksa layanan Satu Peta.', 'Internet is needed to query One Map services.')}</p></div>`; return; }
   B.innerHTML = `<div class="fa-card"><p class="fa-note" id="kwP">${I('Memeriksa 14 lapisan Satu Peta…', 'Checking 14 One Map layers…')}</p></div>`;
   const H = await cek(A, (n, t) => { const e = document.getElementById('kwP'); if (e) e.textContent = I(`Memeriksa lapisan ${n}/${t}…`, `Checking layer ${n}/${t}…`); });
-  if (L.every(l => H[l[0]] == null)) { B.innerHTML = `<div class="fa-card"><p class="fa-err">${I('Layanan Satu Peta tidak dapat dihubungi saat ini. Coba lagi nanti.', 'One Map services cannot be reached right now. Try again later.')}</p></div>`; return; }
+  if (L.every(l => H[l[0]] == null)) { B.innerHTML = `<div class="fa-card"><p class="fa-err">${I('Layanan Satu Peta tidak dapat dihubungi saat ini. Coba lagi nanti.', 'One Map services cannot be reached right now. Try again later.')}</p><button class="fa-btn" data-ulang style="margin-top:8px">${I('Coba lagi', 'Try again')}</button></div>`; const b = B.querySelector('[data-ulang]'); if (b) b.onclick = () => muatDi(B, A); return; }
   if (document.body.contains(B)) render(B, A, H);
 }
 function buka() {
