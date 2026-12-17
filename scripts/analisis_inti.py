@@ -255,8 +255,13 @@ def _firms_nrt(src, akhir, hari, cache, bb):   # NASA FIRMS Area API (resmi, kot
                 if raw.startswith(b"latitude"): break
                 print("  FIRMS API:", src, raw[:100]); raw = None
             except Exception as e:
-                print("  FIRMS API galat:", src, str(e).replace(key, "[MAP_KEY]")[:120])
-                if getattr(e, "code", None) == 400: break   # permintaan salah – mengulang tidak membantu
+                isi = ""
+                try: isi = e.read()[:160].decode("utf-8", "replace") if hasattr(e, "read") else ""
+                except Exception: pass
+                print("  FIRMS API galat:", src, (str(e) + " " + isi).replace(key, "[MAP_KEY]")[:200])
+                # HTTP 400 dipakai FIRMS untuk parameter salah ("Invalid ...") maupun batas transaksi MAP_KEY terlampaui;
+                # hanya parameter salah yang tidak diulang
+                if getattr(e, "code", None) == 400 and "invalid" in isi.lower() and "limit" not in isi.lower(): break
             jeda = (10, 60, 180)[k] if k < 3 else 0
             if not jeda or _TUNGGU["dtk"] + jeda > TUNGGU_MAKS: break   # anggaran tunggu habis: periode dicatat tidak lengkap, analisis tidak macet
             _TUNGGU["dtk"] += jeda; time.sleep(jeda)
