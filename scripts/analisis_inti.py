@@ -241,6 +241,7 @@ def _firms_key():   # secret Actions FIRMS_MAP_KEY, atau kunci yang disimpan di 
         _KEY.append(k)
     return _KEY[0]
 
+_TUNGGU = {"dtk": 0}; TUNGGU_MAKS = int(os.environ.get("FIRMS_TUNGGU_MAKS", "720"))   # total jeda coba ulang per proses (dtk)
 def _firms_nrt(src, akhir, hari, cache, bb):   # NASA FIRMS Area API (resmi, kotak batas area) – tahun berjalan, belum ada di arsip tahunan; kunci MAP_KEY dari secret
     key = _firms_key()
     if not key: return None
@@ -254,7 +255,9 @@ def _firms_nrt(src, akhir, hari, cache, bb):   # NASA FIRMS Area API (resmi, kot
                 if raw.startswith(b"latitude"): break
                 print("  FIRMS API:", src, raw[:100]); raw = None
             except Exception as e: print("  FIRMS API galat:", src, str(e).replace(key, "[MAP_KEY]")[:120])
-            if k < 3: time.sleep((10, 60, 180)[k])
+            jeda = (10, 60, 180)[k] if k < 3 else 0
+            if not jeda or _TUNGGU["dtk"] + jeda > TUNGGU_MAKS: break   # anggaran tunggu habis: periode dicatat tidak lengkap, analisis tidak macet
+            _TUNGGU["dtk"] += jeda; time.sleep(jeda)
         if raw is None: return None
         open(p, "wb").write(raw)
     return p
@@ -282,7 +285,7 @@ def _sumber_periode(srcs, a, b):   # sumber yang perlu diminta untuk periode a..
 def hitung_titik_panas(geom, tahun=None, cache="/tmp/firms_cache"):
     from shapely import prepared
     from shapely.geometry import Point
-    os.makedirs(cache, exist_ok=True); pg = prepared.prep(geom); x0, y0, x1, y1 = geom.bounds
+    os.makedirs(cache, exist_ok=True); pg = prepared.prep(geom); x0, y0, x1, y1 = geom.bounds; _TUNGGU["dtk"] = 0   # anggaran tunggu per area
     if tahun is None: tahun = range(2016, datetime.date.today().year + 1)
     per = {str(y): {k: 0 for k in FIRMS} for y in tahun}; bulan = {}; tersedia = []; contoh = []; tidak_lengkap = []
     for k, (sp, y0s) in FIRMS.items():
