@@ -254,7 +254,9 @@ def _firms_nrt(src, akhir, hari, cache, bb):   # NASA FIRMS Area API (resmi, kot
                 raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "PantauRimbak-PRCF"}), timeout=180).read()
                 if raw.startswith(b"latitude"): break
                 print("  FIRMS API:", src, raw[:100]); raw = None
-            except Exception as e: print("  FIRMS API galat:", src, str(e).replace(key, "[MAP_KEY]")[:120])
+            except Exception as e:
+                print("  FIRMS API galat:", src, str(e).replace(key, "[MAP_KEY]")[:120])
+                if getattr(e, "code", None) == 400: break   # permintaan salah – mengulang tidak membantu
             jeda = (10, 60, 180)[k] if k < 3 else 0
             if not jeda or _TUNGGU["dtk"] + jeda > TUNGGU_MAKS: break   # anggaran tunggu habis: periode dicatat tidak lengkap, analisis tidak macet
             _TUNGGU["dtk"] += jeda; time.sleep(jeda)
@@ -310,7 +312,7 @@ def hitung_titik_panas(geom, tahun=None, cache="/tmp/firms_cache"):
         for k, srcs in FIRMS_NRT.items():
             d = d0; ok = False; celah = []
             while d <= d1:
-                n = min(10, (d1 - d).days + 1); tgl_sudah = set(); ada_src = False   # API area: rentang 1–10 hari per permintaan
+                n = min(5, (d1 - d).days + 1); tgl_sudah = set(); ada_src = False   # API area: rentang 1–5 hari per permintaan (uji 17 Des 2026: 10 hari → HTTP 400 "Expects [1..5]")
                 for src in _sumber_periode(srcs, d.isoformat(), (d + datetime.timedelta(days=n - 1)).isoformat()):   # per tanggal: pakai sumber pertama (SP) yang punya data; tanggal yang belum ada di SP diisi NRT
                     p = _firms_nrt(src, d.isoformat(), n, cache, bb)
                     if not p: continue
