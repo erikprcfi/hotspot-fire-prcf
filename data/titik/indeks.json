@@ -1,5 +1,5 @@
 {
- "diperbarui_utc": "2026-12-23T06:00:48Z",
+ "diperbarui_utc": "2026-12-23T08:48:19Z",
  "lokasi": [
   "nangalauk",
   "batangtau",
@@ -160,10 +160,10 @@
    "sha256": "3a24ea2f5ca93d42ae5f532966ec3118f60554e973fee50ea7a791826ae31d4e"
   },
   "2026": {
-   "n": 6655,
+   "n": 6661,
    "awal": "2026-01-13",
-   "akhir": "2026-12-22",
-   "sha256": "a7ec02d05ac43f40e7d815342b7dcf8ee250220589ecb7a83b84eda357bdfe89"
+   "akhir": "2026-12-23",
+   "sha256": "79d67dbc4681b6374d9cd62e38b7621a219e805a0aa756c14f8bc5771eeea1fe"
   }
  },
  "sumber": "NASA FIRMS (arsip final SP + near real-time NRT), wilayah Kabupaten Kapuas Hulu"
