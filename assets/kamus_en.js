@@ -255,6 +255,8 @@ frasa: {
 "Ekspor SMART & GPS": "SMART & GPS export",
 "SHP · GPX · KML · CSV": "SHP · GPX · KML · CSV",
 "Status & sumber data": "Data status & sources",
+"Ganti kode ID": "Change ID code",
+"Pindah ke Hutan Desa / wilayah SHP lain": "Switch to another Village Forest / SHP area",
 "Kesegaran & sumber resmi": "Freshness & official sources",
 "Per provinsi & kabupaten": "By province & regency",
 "Panduan": "Guide",
