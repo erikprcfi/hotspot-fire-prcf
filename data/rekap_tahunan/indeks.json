@@ -1,0 +1,12 @@
+{
+ "tahun": {
+  "2025": {
+   "status": "final",
+   "periode": "2025-01-01 s.d. 2025-12-31",
+   "titik_viirs": 81194,
+   "perubahan_pct": -48.7
+  }
+ },
+ "diperbarui_utc": "2026-12-28T03:03Z",
+ "terbaru": "2025"
+}

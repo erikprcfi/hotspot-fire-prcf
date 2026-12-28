@@ -118,7 +118,8 @@ async function open(opt) {
     <div class="src">Titik panas: NASA FIRMS (nilai asli). Relief: AWS Terrain Tiles (SRTM). Citra: Sentinel-2 komposit terbaru (ESA Copernicus · Microsoft Planetary Computer) atau Esri World Imagery; lapisan harian NASA GIBS. Batas: SK Hutan Desa & peta batas desa. Tinggi relief diperbesar 1,6×.</div></div>`;
   document.body.appendChild(root); document.body.style.overflow = 'hidden';
   root.querySelector('#p3x').onclick = close;
-  try { await load(); } catch (e) { root.querySelector('#p3load').textContent = 'Mode 3D memerlukan koneksi internet.'; return; }
+  const R0 = root; try { await load(); } catch (e) { if (root === R0) root.querySelector('#p3load').textContent = 'Mode 3D memerlukan koneksi internet.'; return; }
+  if (root !== R0 || !document.getElementById('p3map')) return;   // ditutup sebelum pustaka peta selesai dimuat (sinyal lemah / pindah halaman cepat)
   const c = S ? S.pusat_wilayah || S.pusat : [-2.5, 118]; const center = [c[1], c[0]];
   map = new maplibregl.Map({ container: 'p3map', center, zoom: 1.6, pitch: 0, bearing: 0, maxPitch: 80, attributionControl: { compact: true },
     style: { version: 8, projection: { type: 'globe' },

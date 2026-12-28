@@ -1,0 +1,214 @@
+{
+ "2016": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2016,
+   "ada": false,
+   "lengkap": true,
+   "tidak_berlaku": true
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2016,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2016_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 22541,
+   "di_luar_batas": 28
+  }
+ },
+ "2017": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2017,
+   "ada": false,
+   "lengkap": true,
+   "tidak_berlaku": true
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2017,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2017_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 16829,
+   "di_luar_batas": 25
+  }
+ },
+ "2018": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2018,
+   "ada": true,
+   "sumber": "arsip tahunan SP (viirs-jpss1_2018_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 170108,
+   "di_luar_batas": 485
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2018,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2018_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 35337,
+   "di_luar_batas": 63
+  }
+ },
+ "2019": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2019,
+   "ada": true,
+   "sumber": "arsip tahunan SP (viirs-jpss1_2019_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 420220,
+   "di_luar_batas": 601
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2019,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2019_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 86621,
+   "di_luar_batas": 75
+  }
+ },
+ "2020": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2020,
+   "ada": true,
+   "sumber": "arsip tahunan SP (viirs-jpss1_2020_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 83067,
+   "di_luar_batas": 304
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2020,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2020_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 13490,
+   "di_luar_batas": 32
+  }
+ },
+ "2021": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2021,
+   "ada": true,
+   "sumber": "arsip tahunan SP (viirs-jpss1_2021_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 61324,
+   "di_luar_batas": 217
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2021,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2021_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 11715,
+   "di_luar_batas": 16
+  }
+ },
+ "2022": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2022,
+   "ada": true,
+   "sumber": "arsip tahunan SP (viirs-jpss1_2022_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 53119,
+   "di_luar_batas": 143
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2022,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2022_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 8881,
+   "di_luar_batas": 11
+  }
+ },
+ "2023": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2023,
+   "ada": true,
+   "sumber": "arsip tahunan SP (viirs-jpss1_2023_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 233369,
+   "di_luar_batas": 487
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2023,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2023_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 47883,
+   "di_luar_batas": 43
+  }
+ },
+ "2024": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2024,
+   "ada": true,
+   "sumber": "arsip tahunan SP (viirs-jpss1_2024_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 100479,
+   "di_luar_batas": 233
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2024,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2024_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 19458,
+   "di_luar_batas": 24
+  }
+ },
+ "2025": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2025,
+   "ada": true,
+   "sumber": "arsip tahunan SP (viirs-jpss1_2025_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 81438,
+   "di_luar_batas": 244
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2025,
+   "ada": true,
+   "sumber": "arsip tahunan SP (modis_2025_Indonesia.csv)",
+   "lengkap": true,
+   "titik": 14910,
+   "di_luar_batas": 28
+  }
+ },
+ "2026": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2026,
+   "ada": false,
+   "lengkap": false,
+   "alasan": "arsip tahunan belum terbit & kunci FIRMS API tidak tersedia"
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2026,
+   "ada": false,
+   "lengkap": false,
+   "alasan": "arsip tahunan belum terbit & kunci FIRMS API tidak tersedia"
+  }
+ }
+}

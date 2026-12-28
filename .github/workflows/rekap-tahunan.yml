@@ -1,0 +1,59 @@
+name: Rekap tahunan titik panas se-Indonesia
+
+on:
+  schedule:
+    - cron: "23 20 * * 0"      # tiap Senin 03.23 WIB: rekap tahun berjalan (sementara) + seri bulanan per kabupaten
+    - cron: "41 1 2-7 1 *"     # 2–7 Januari: rekap final tahun lalu segera setelah tahun berganti
+  workflow_dispatch:
+    inputs:
+      tahun:
+        description: "Tahun tertentu (kosong = tahun lalu + tahun berjalan)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rekap-tahunan
+  cancel-in-progress: false
+
+jobs:
+  rekap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache arsip FIRMS
+        uses: actions/cache@v4
+        with:
+          path: /tmp/firms_cache
+          key: firms-rekap-${{ github.run_id }}
+          restore-keys: firms-rekap-
+      - name: Pasang pustaka
+        run: pip install shapely==2.0.6 numpy
+      - name: Hitung rekap tahunan
+        env:
+          ANALISIS_KEY: ${{ secrets.ANALISIS_KEY }}
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+          AKUN_URL: https://script.google.com/macros/s/AKfycbxlGnyedmPby29Fu_UFnJR_sW2GPQ-RuaV7LWcqfAU3X0VOrVvN4xahwLWH6nsTYiph/exec
+          FIRMS_TUNGGU_MAKS: "1500"
+        run: |
+          find /tmp/firms_cache -name 'api_*' -mtime +6 -delete 2>/dev/null || true
+          if [ -n "${{ github.event.inputs.tahun }}" ]; then python scripts/rekap_tahunan.py --tahun "${{ github.event.inputs.tahun }}"; else python scripts/rekap_tahunan.py; fi
+      - name: Simpan
+        run: |
+          git config user.name "pantau-api-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/rekap_tahunan
+          if git diff --cached --quiet; then echo "Tidak ada perubahan"; exit 0; fi
+          git commit -m "Rekap tahunan titik panas $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            git push && exit 0
+            git pull --no-rebase --no-edit -X ours origin main || true
+            sleep 5
+          done
+          exit 1

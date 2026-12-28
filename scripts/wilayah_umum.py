@@ -413,6 +413,40 @@ def genangan_wilayah(geom):
             "sumber": "JRC Global Surface Water v1.3 (Pekel dkk. 2016, Nature 540) – frekuensi air permukaan 1984–2020, Landsat 30 m; via Microsoft Planetary Computer",
             "kelas": "permanen = air ≥ 75 % pengamatan; musiman/sesekali = 1–74 %; pernah tergenang = > 0 %"}
 
+LULC_KELAS = {1: "Air", 2: "Pohon", 4: "Vegetasi tergenang", 5: "Tanaman pertanian", 7: "Terbangun", 8: "Tanah terbuka", 9: "Salju/es", 10: "Awan", 11: "Semak/padang rumput"}
+def lulc_wilayah(geom):
+    """Tutupan lahan TAHUNAN 2017–tahun terbaru: Impact Observatory/Microsoft/Esri 10m Annual LULC V2 (io-lulc-annual-v02, Sentinel-2, CC BY 4.0),
+    disampel ke kisi 0,00025° (± 28 m, piksel terdekat) di dalam wilayah. Luas per kelas per tahun + GeoTIFF kelas (1 pita per tahun) bila ≤ 1,2 MB."""
+    import rasterio
+    from rasterio.io import MemoryFile
+    tr, sh, M, ha = grid(geom, 0.00025)
+    if sh[0] * sh[1] > 30e6: return None
+    tok = mpc_token("io-lulc-annual-v02"); per = {}
+    for f in mpc_items("io-lulc-annual-v02", geom.bounds):
+        y = f["properties"].get("start_datetime", "")[:4]
+        if not y.isdigit(): continue
+        a = baca(f["assets"]["data"]["href"] + "?" + tok, tr, sh, dtype="float32", nodata=0)
+        per[y] = a if y not in per else np.where(np.isnan(per[y]), a, per[y])
+    if not per: return None
+    th = sorted(per); luas = {}; band = []
+    for y in th:
+        a = per[y]; v = M & np.isfinite(a); luas[y] = {}
+        for k, nm in LULC_KELAS.items():
+            x = float(ha[v & (a == k)].sum())
+            if x > 0: luas[y][nm] = round(x, 1)
+        b = np.where(v, np.nan_to_num(a, nan=0), 0).astype("uint8"); band.append(b)
+    tif = None
+    prof = {"driver": "GTiff", "width": sh[1], "height": sh[0], "count": len(th), "dtype": "uint8", "crs": "EPSG:4326", "transform": tr, "nodata": 0, "compress": "deflate", "predictor": 2, "tiled": True}
+    with MemoryFile() as mf:
+        with mf.open(**prof) as d:
+            for i, (y, b) in enumerate(zip(th, band)): d.write(b, i + 1); d.set_band_description(i + 1, f"tutupan_{y}")
+            d.update_tags(sumber="Impact Observatory, Microsoft & Esri – 10m Annual Land Use Land Cover (9-class) V2, CC BY 4.0", kelas=json.dumps(LULC_KELAS, ensure_ascii=False))
+        raw = mf.read()
+        if len(raw) <= 1.2e6: tif = base64.b64encode(raw).decode()
+    return {"tahun": th, "luas_ha": luas, "kelas": LULC_KELAS, "geotiff_b64": tif, "dicek_tahun": dt.date.today().year,
+            "sumber": "Impact Observatory, Microsoft & Esri – 10m Annual Land Use Land Cover (9-class) V2 (io-lulc-annual-v02), Sentinel-2 10 m, CC BY 4.0; via Microsoft Planetary Computer",
+            "metode": "Peta kelas tahunan (klasifikasi otomatis citra Sentinel-2 setiap tahun) disampel ke kisi ± 28 m (piksel terdekat); luas = jumlah luas piksel geodesik di dalam batas wilayah. Akurasi global ± 75–85 %; hasil per tahun bisa naik-turun karena awan/banjir musiman – gunakan sebagai gambaran tren, bukan peta resmi KLHK."}
+
 def biomassa_wilayah(geom):
     """Harmonized Global Biomass 2010 (Spawn dkk. 2020): kepadatan KARBON biomassa atas & bawah permukaan (Mg C/ha; nilai berkas × 0,1), 300 m."""
     tr, sh, M, ha = grid(geom, 0.0027); tok = mpc_token("hgb"); it = mpc_items("hgb", geom.bounds)[0]["assets"]
@@ -525,7 +559,9 @@ def versi_data_analisis():
     # "lk-nasional-1" (17 Des 2026): pekerja antrean belum memasang Pillow sejak 5 Des, sehingga lahan kritis nasional (Satu Peta)
     # untuk wilayah di luar peta lahan kritis lokal tidak terhitung; semua wilayah dihitung ulang sekali (satu per putaran).
     REVISI = "lk-nasional-1"
-    return hashlib.sha256(json.dumps([AI.HAN, AI.TAHUN_LC, AI.SUMBER, REVISI], sort_keys=True, default=str).encode()).hexdigest()[:12]
+    # tahun berjalan ikut dalam sidik mulai 2027 (28 Des 2026; 2026 tanpa tahun agar tidak memicu hitung ulang sekarang): tiap Januari semua wilayah SHP dianalisis ulang sekali – titik panas & kehilangan tutupan
+    # tahun yang baru selesai dihitung penuh (sebelumnya hanya dihitung ulang saat versi data Hansen/KLHK berubah).
+    return hashlib.sha256(json.dumps([AI.HAN, AI.TAHUN_LC, AI.SUMBER, REVISI] + ([dt.date.today().year] if dt.date.today().year >= 2027 else []), sort_keys=True, default=str).encode()).hexdigest()[:12]
 def analisis_tahunan(W, cache):
     v = versi_data_analisis()
     if not cache.get("analisis_versi"): cache["analisis_versi"] = v; return "awal"   # analisis yang ada dibuat dengan data saat ini
@@ -713,8 +749,8 @@ def satu(W, tmp_ubin, no):
         try: profil["gambut"] = raster_wilayah("gambut", geom, kini)
         except Exception as e: LOG(no, "gambut gagal:", type(e).__name__)
         lp = lama.get("profil") or {}
-        for k, fn in (("genangan", genangan_wilayah), ("biomassa", biomassa_wilayah), ("tajuk", tajuk_wilayah)):   # data statis: dihitung sekali
-            if lp.get(k) and (site.get("luas_ha") or 0) <= S2_BATAS_HA: profil[k] = lp[k]; continue
+        for k, fn in (("genangan", genangan_wilayah), ("biomassa", biomassa_wilayah), ("tajuk", tajuk_wilayah), ("lulc", lulc_wilayah)):   # data statis: dihitung sekali (lulc: dicek ulang tiap tahun – rilis tahunan baru)
+            if lp.get(k) and (site.get("luas_ha") or 0) <= S2_BATAS_HA and (k != "lulc" or lp[k].get("dicek_tahun") == KINI.year): profil[k] = lp[k]; continue
             if (site.get("luas_ha") or 0) > S2_BATAS_HA: continue
             try: profil[k] = fn(geom)
             except Exception as e: LOG(no, k, "gagal:", type(e).__name__, getattr(e, "code", ""), _asal(e), *([str(e)[:120]] if UJI else []))
@@ -789,6 +825,8 @@ def satu(W, tmp_ubin, no):
         s = json.dumps(paket, ensure_ascii=False, separators=(",", ":"))
         if len(s) > 4.4e6:   # batas server: buang piksel peta & titik arsip lama dari cache bila terlalu besar
             paket["bekas_modis_geo"] = None; cache.pop("modis_veg", None); s = json.dumps(paket, ensure_ascii=False, separators=(",", ":"))
+        if len(s) > 4.4e6 and ((paket.get("profil") or {}).get("lulc") or {}).get("geotiff_b64"):   # peta tutupan tahunan (GeoTIFF) dilepas lebih dulu; tabel luas tetap
+            paket["profil"]["lulc"] = dict(paket["profil"]["lulc"], geotiff_b64=None, geotiff_dilepas="ukuran paket"); s = json.dumps(paket, ensure_ascii=False, separators=(",", ":"))
         if len(s) > 4.4e6:
             paket["bekas_s2_geo"] = None; paket["hutan_geo"] = None; paket["radar_geo"] = None; s = json.dumps(paket, ensure_ascii=False, separators=(",", ":"))
         if len(s) > 4.4e6 and paket.get("peta_tahunan"):
