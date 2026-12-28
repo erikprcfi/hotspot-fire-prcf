@@ -199,16 +199,24 @@
   "v": {
    "sensor": "VIIRS NOAA-20",
    "tahun": 2026,
-   "ada": false,
+   "ada": true,
+   "sumber": "NASA FIRMS Area API VIIRS_NOAA20_SP lalu VIIRS_NOAA20_NRT s.d. 2026-12-27",
+   "sampai": "2026-12-27",
    "lengkap": false,
-   "alasan": "arsip tahunan belum terbit & kunci FIRMS API tidak tersedia"
+   "celah": [],
+   "titik": 744245,
+   "di_luar_batas": 81556
   },
   "m": {
    "sensor": "MODIS Terra/Aqua",
    "tahun": 2026,
-   "ada": false,
+   "ada": true,
+   "sumber": "NASA FIRMS Area API MODIS_SP lalu MODIS_NRT s.d. 2026-12-27",
+   "sampai": "2026-12-27",
    "lengkap": false,
-   "alasan": "arsip tahunan belum terbit & kunci FIRMS API tidak tersedia"
+   "celah": [],
+   "titik": 152550,
+   "di_luar_batas": 10762
   }
  }
 }
