@@ -1,5 +1,5 @@
 {
- "terakhir_cek_utc": "2026-12-28T11:30:56Z",
+ "terakhir_cek_utc": "2026-12-28T14:14:51Z",
  "titik_baru": 0,
  "arsip_tahunan_diperbarui": 0,
  "jumlah_catatan": 83069,
@@ -58,7 +58,7 @@
    "doi": "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 28 Dec 2026 10:41:59 GMT",
+   "last_modified": "Mon, 28 Dec 2026 13:42:11 GMT",
    "ukuran_byte": 1402902,
    "sha256": "49d832df77ac7272ee872f3f553d55aef4b7a15c7f26772351750c045655982e",
    "baris_total": 16744,
@@ -71,7 +71,7 @@
    "doi": "10.5067/VIIRS/VJ214IMG_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 28 Dec 2026 10:44:04 GMT",
+   "last_modified": "Mon, 28 Dec 2026 13:44:23 GMT",
    "ukuran_byte": 1249622,
    "sha256": "9f17f52d867f0933b71e9b77a7a2940838c814cc0982df527b47e176e439e75c",
    "baris_total": 14907,
@@ -84,7 +84,7 @@
    "doi": "10.5067/FIRMS/MODIS/MCD14DL.NRT.0061",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Mon, 28 Dec 2026 10:45:56 GMT",
+   "last_modified": "Mon, 28 Dec 2026 13:46:02 GMT",
    "ukuran_byte": 160771,
    "sha256": "08ad25eaa0389b23fc251762a7ee35a578d2e490e56bdda7bd3401d95e5fb375",
    "baris_total": 2092,
@@ -96,13 +96,13 @@
    "2012-01-29",
    "2026-09-30"
   ],
-  "SP VIIRS NOAA-20 375 m": [
-   "2018-04-01",
-   "2026-09-30"
-  ],
   "SP MODIS Terra/Aqua 1 km": [
    "2001-02-25",
    "2026-10-21"
+  ],
+  "SP VIIRS NOAA-20 375 m": [
+   "2018-04-01",
+   "2026-09-30"
   ],
   "SP VIIRS NOAA-21 375 m": [
    "2026-01-13",
@@ -127,12 +127,6 @@
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-12-26T16:41:57Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-12-26T17:42:31Z",
     "baru": 0,
@@ -270,6 +264,12 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-12-28T14:14:51Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
@@ -277,7 +277,7 @@
   "latensi_n": 81,
   "arsip_terverifikasi": 48,
   "hari_cuaca": 9492,
-  "jumlah_pembaruan_tercatat": 617
+  "jumlah_pembaruan_tercatat": 618
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
