@@ -122,6 +122,7 @@ HD = prep(union_fc(geo["hd"])); DESA_G = union_fc(geo["desa"]); DESA = prep(DESA
 DESA_UTM_BOUND = utm_geom(DESA_G).boundary
 def layer(fc, key):
     geoms = [shape(f["geometry"]) for f in fc["features"]]
+    geoms = [g if g.is_valid else g.buffer(0) for g in geoms]   # poligon sumber yang berpotongan sendiri (mis. tutupan 2026) → TopologyException saat contains()
     return STRtree(geoms), geoms, [key(f["properties"]) for f in fc["features"]]
 L_KAB = layer(geo["kab"], lambda p: p["WADMKK"])
 L_GRID = layer(geo["grid"], lambda p: p["PETAK"])
@@ -784,7 +785,9 @@ def main():
             prov.append({"jenis": "FIRMS API", "ok": False, "galat": "kunci tidak dapat dibaca: " + str(e)[:120]})
     if key:
         try:
-            n_api = ingest_api(recs, prov, key, NOW.year)
+            # Jan–Mar: tahun lalu ikut dilanjutkan (NRT 10 hari terakhir Desember dicek ulang & arsip SP yang baru terbit menggantikan NRT)
+            for th in ([NOW.year - 1] if NOW.month <= 3 else []) + [NOW.year]:
+                n_api += ingest_api(recs, prov, key, th)
             n_new += n_api
         except Exception as e:
             prov.append({"jenis": "FIRMS API", "ok": False, "galat": str(e).replace(key, "[MAP_KEY]")[:200]})
