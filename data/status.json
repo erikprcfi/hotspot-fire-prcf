@@ -1,5 +1,5 @@
 {
- "terakhir_cek_utc": "2026-12-30T15:11:06Z",
+ "terakhir_cek_utc": "2026-12-30T17:01:21Z",
  "titik_baru": 0,
  "arsip_tahunan_diperbarui": 0,
  "jumlah_catatan": 83069,
@@ -58,7 +58,7 @@
    "doi": "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Wed, 30 Dec 2026 14:42:15 GMT",
+   "last_modified": "Wed, 30 Dec 2026 16:42:29 GMT",
    "ukuran_byte": 1421908,
    "sha256": "eae099b58779c068509050cce3190c9f721f417a554784a727c9e0f8bc40edb1",
    "baris_total": 16979,
@@ -71,7 +71,7 @@
    "doi": "10.5067/VIIRS/VJ214IMG_NRT.002",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Wed, 30 Dec 2026 14:44:40 GMT",
+   "last_modified": "Wed, 30 Dec 2026 16:45:07 GMT",
    "ukuran_byte": 1435782,
    "sha256": "a7daa7575555fa6ea429d5c0d0dba7ecd8acabff3c23bf46dc4b33245db5d8e4",
    "baris_total": 17144,
@@ -84,7 +84,7 @@
    "doi": "10.5067/FIRMS/MODIS/MCD14DL.NRT.0061",
    "ok": true,
    "http_status": 200,
-   "last_modified": "Wed, 30 Dec 2026 14:47:12 GMT",
+   "last_modified": "Wed, 30 Dec 2026 16:47:40 GMT",
    "ukuran_byte": 188499,
    "sha256": "83927865b7277d1d90848a0f6e2dd79bc92764b50d9c1b53cc9d24e4140efe04",
    "baris_total": 2452,
@@ -127,12 +127,6 @@
  },
  "sistem": {
   "riwayat": [
-   {
-    "t": "2026-12-28T20:04:49Z",
-    "baru": 0,
-    "ok": 4,
-    "n": 4
-   },
    {
     "t": "2026-12-28T21:12:20Z",
     "baru": 0,
@@ -270,6 +264,12 @@
     "baru": 0,
     "ok": 4,
     "n": 4
+   },
+   {
+    "t": "2026-12-30T17:01:21Z",
+    "baru": 0,
+    "ok": 4,
+    "n": 4
    }
   ],
   "jadwal_cron_utc": "17 */3 * * * + 47 1-23/3 * * *",
@@ -277,7 +277,7 @@
   "latensi_n": 81,
   "arsip_terverifikasi": 48,
   "hari_cuaca": 9494,
-  "jumlah_pembaruan_tercatat": 643
+  "jumlah_pembaruan_tercatat": 644
  },
  "sumber_doi": {
   "VIIRS_SNPP": "10.5067/FIRMS/VIIRS/VNP14IMGT_NRT.002",
