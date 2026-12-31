@@ -52,15 +52,15 @@
    "hd_nama": "Hutan Desa Batang Tau",
    "desa": "Sri Wangi",
    "periode_terkini": [
-    "2026-09-25",
-    "2026-12-24"
+    "2026-10-02",
+    "2026-12-31"
    ],
    "periode_acuan": [
-    "2025-09-25",
-    "2025-12-24"
+    "2025-10-02",
+    "2025-12-31"
    ],
    "hutan_acuan_ha": 5421.4,
-   "dicek_utc": "2026-12-24T04:17:29Z",
+   "dicek_utc": "2026-12-31T02:44:30Z",
    "cerah_persen": 75,
    "citra_terkini": [
     "S2A_49NFA_20261130_0_L2A",
@@ -97,15 +97,15 @@
    "hd_nama": "Hutan Desa Nyuai Peningun",
    "desa": "Nanga Jemah",
    "periode_terkini": [
-    "2026-09-25",
-    "2026-12-24"
+    "2026-10-02",
+    "2026-12-31"
    ],
    "periode_acuan": [
-    "2025-09-25",
-    "2025-12-24"
+    "2025-10-02",
+    "2025-12-31"
    ],
    "hutan_acuan_ha": 37763.4,
-   "dicek_utc": "2026-12-24T04:17:41Z",
+   "dicek_utc": "2026-12-31T02:44:37Z",
    "cerah_persen": 66,
    "citra_terkini": [
     "S2A_49NFA_20261130_0_L2A",
@@ -133,8 +133,8 @@
    "luas_berubah_ha": 90.04,
    "luas_berubah_di_hd_ha": 16.12,
    "jumlah_petak": 44,
-   "petak_baru": 3,
-   "luas_baru_ha": 3.72,
+   "petak_baru": 0,
+   "luas_baru_ha": 0,
    "luas_baru_di_hd_ha": 0
   },
   "pundjung": {
@@ -142,15 +142,15 @@
    "hd_nama": "Hutan Desa Pundjung Batara",
    "desa": "Nanga Betung",
    "periode_terkini": [
-    "2026-09-25",
-    "2026-12-24"
+    "2026-10-02",
+    "2026-12-31"
    ],
    "periode_acuan": [
-    "2025-09-25",
-    "2025-12-24"
+    "2025-10-02",
+    "2025-12-31"
    ],
    "hutan_acuan_ha": 5945.3,
-   "dicek_utc": "2026-12-24T04:17:54Z",
+   "dicek_utc": "2026-12-31T02:44:43Z",
    "cerah_persen": 59,
    "citra_terkini": [
     "S2A_49NFA_20261130_0_L2A",
@@ -234,15 +234,15 @@
    "hd_nama": "Hutan Desa Bukit Belang",
    "desa": "Tanjung",
    "periode_terkini": [
-    "2026-09-25",
-    "2026-12-24"
+    "2026-10-02",
+    "2026-12-31"
    ],
    "periode_acuan": [
-    "2025-09-25",
-    "2025-12-24"
+    "2025-10-02",
+    "2025-12-31"
    ],
    "hutan_acuan_ha": 28791.7,
-   "dicek_utc": "2026-12-24T04:18:05Z",
+   "dicek_utc": "2026-12-31T02:44:49Z",
    "cerah_persen": 57,
    "citra_terkini": [
     "S2A_49NGA_20261130_0_L2A",
@@ -272,11 +272,11 @@
    "luas_berubah_ha": 57.52,
    "luas_berubah_di_hd_ha": 10.8,
    "jumlah_petak": 25,
-   "petak_baru": 19,
-   "luas_baru_ha": 42.28,
-   "luas_baru_di_hd_ha": 8.64
+   "petak_baru": 0,
+   "luas_baru_ha": 0,
+   "luas_baru_di_hd_ha": 0
   }
  },
  "metode": "Peringatan kehilangan tutupan hutan terbaru (Sentinel-2) – Pantau Rimbak PRCF\n============================================================================\nUntuk setiap lokasi (Hutan Desa + desa + radius 1 km), SEPEKAN SEKALI (jendela bergulir 90 hari):\n  * Hutan acuan = tutupan tajuk 2000 >= 30% dan BELUM hilang s.d. 2025 (Hansen/UMD GFC v1.13).\n  * Citra Sentinel-2 L2A (ESA Copernicus, Earth Search AWS): TERKINI = 90 hari terakhir,\n    ACUAN = 90 hari yang sama tahun lalu (musim sama, mengurangi efek musiman).\n  * Piksel berubah bila, di >= 2 citra terkini (atau 1 bila hanya 1 yang cerah):\n      NBR turun >= 0,27 dan SWIR2 naik >= 0,02 (pembukaan/kerusakan tajuk; bayangan & air tidak lolos),\n    serta NBR terkini <= 0,30 (tajuk benar-benar terbuka). Petak >= 0,5 ha.\n  * Wilayah cerah < 50% → ditandai \"tertutup awan\".\nHasil adalah INDIKASI perubahan tutupan dari citra 20 m (pembukaan lahan, tebangan, kebakaran,\nlongsor, dll.) dan memerlukan verifikasi lapangan.\nPetak yang tidak bersinggungan dengan petak pemeriksaan sebelumnya ditandai \"baru\" (dengan tanggal pertama terdeteksi);\nhanya petak baru yang memicu notifikasi (scripts/peringatan.py), jadi satu bukaan tidak dilaporkan berulang selama 90 hari.\nKeluaran: data/hutan/peringatan.json, data/hutan/peringatan.geojson",
- "diperbarui_utc": "2026-12-30T23:43:49Z"
+ "diperbarui_utc": "2026-12-31T02:44:57Z"
 }
