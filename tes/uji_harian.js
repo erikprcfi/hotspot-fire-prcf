@@ -34,6 +34,7 @@ for(const plat of PLAT){
     r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)});};
   await c.route('https://pantau.test/**',r=>{const f=berkas(new URL(r.request().url()).pathname);return f?r.fulfill({body:fs.readFileSync(f),contentType:T[path.extname(f)]||'application/octet-stream',headers:{'access-control-allow-origin':'*'}}):r.fulfill({status:404,body:''});});
   await c.route('https://mock.server/**',api);await c.route('https://script.google.com/**',api);
+  if(process.env.OM_TIRUAN)await c.route(/open-meteo\.com/,r=>r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(require('./om_tiruan.js')(r.request().url()))}));   // uji lokal: mesin uji kena HTTP 429 Open-Meteo
   await c.route(BASIS+'**',r=>{const f=berkas(r.request().url().slice(BASIS.length).split('?')[0]);return f?r.fulfill({body:fs.readFileSync(f),contentType:T[path.extname(f)]||'application/octet-stream'}):r.fulfill({status:404,body:''});});
   await c.grantPermissions(['geolocation']).catch(()=>{});await c.setGeolocation({latitude:0.9,longitude:112.6}).catch(()=>{});
   const p=await c.newPage();const E=[];const om429={n:0};p.on('response',r=>{try{if(r.status()===429&&/open-meteo\.com/.test(r.url()))om429.n++;}catch(e){}});p.on('pageerror',e=>E.push(e.message.slice(0,160)+' '+(e.stack||'').split('\n').slice(1,2).join(' ').slice(0,140)));

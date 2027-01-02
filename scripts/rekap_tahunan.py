@@ -135,15 +135,20 @@ def jumlah_periode(arr, bulan_akhir, frac):
     s = sum(arr[:bulan_akhir - 1]) + arr[bulan_akhir - 1] * frac
     return s
 
-def selesai(m):
+NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+def selesai(m):   # data setahun (atau s.d. hari ini) lengkap tanpa celah
     return bool(m) and all(v.get("lengkap") for v in m.values()) and any(v.get("ada") for v in m.values())
+
+def final(m):   # final = semua sensor dari arsip tahunan resmi NASA (SP); tahun penuh dari API SP/NRT masih "sementara" dan dihitung ulang
+    return selesai(m) and all(v.get("tidak_berlaku") or str(v.get("sumber", "")).startswith("arsip tahunan") for v in m.values())
 
 def ringkas(D, tahun, meta):
     m_info = meta.get(str(tahun), {})
-    final = selesai(m_info)
+    final = globals()["final"](m_info)
     sampai = min([v.get("sampai") for v in m_info.values() if v.get("sampai")] or [f"{tahun}-12-31"])
     sd = datetime.date.fromisoformat(sampai); ba = sd.month; frac = sd.day / calendar.monthrange(tahun, sd.month)[1]
     if sd == datetime.date(tahun, 12, 31): ba, frac = 12, 1.0
+    setahun = selesai(m_info) and sd == datetime.date(tahun, 12, 31)
     def seri(kd, k, y, penuh=False):
         a = D.get(kd, {}).get(k, {}).get(str(y))
         if a is None: return None
@@ -200,7 +205,7 @@ def ringkas(D, tahun, meta):
     return {"tahun": tahun, "status": "final" if final else "sementara", "periode": f"{tahun}-01-01 s.d. {sampai}",
             "diperbarui_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "pembanding": {"v": f"rata-rata {base['v'][0]}–{base['v'][-1]}" if base["v"] else None, "m": f"rata-rata {base['m'][0]}–{base['m'][-1]}" if base["m"] else None,
-                           "periode_sama": not final, "catatan_periode": None if final else f"tahun berjalan: dibandingkan dengan periode yang sama (1 Jan–{sd.day} {sd.month}) tahun-tahun pembanding; bulan terakhir diperhitungkan sebanding jumlah harinya (perkiraan)"},
+                           "periode_sama": not final and not setahun, "catatan_periode": None if final else ("setahun penuh dari data awal NASA FIRMS (Standard Processing lalu near real-time); angka final setelah arsip tahunan NASA terbit" if setahun else f"tahun berjalan: dibandingkan dengan periode yang sama (1 Januari–{sd.day} {NAMA_BULAN[sd.month - 1]}) tahun-tahun pembanding; bulan terakhir diperhitungkan sebanding jumlah harinya (perkiraan)")},
             "sensor": {"v": SENSOR["v"][0] + " (375 m)", "m": SENSOR["m"][0] + " (1 km)"},
             "nasional": nas, "per_tahun": per_tahun, "per_bulan": bulan,
             "provinsi": prov, "kabupaten_teratas": kab[:25], "kenaikan_terbesar": naik,
@@ -211,7 +216,7 @@ def ringkas(D, tahun, meta):
                         "Jumlah = deteksi titik panas, bukan jumlah kejadian kebakaran: satu kebakaran dapat terdeteksi beberapa kali oleh satelit yang sama/lintasan berbeda.",
                         "Hanya deteksi tipe 0 (dugaan kebakaran vegetasi) pada arsip final; data near real-time tidak memuat kolom tipe.",
                         "Batas kabupaten/kota: BIG/BPS (Kepmendagri 2025). Titik di laut atau di luar batas tidak dihitung.",
-                        "Status 'sementara': arsip final NASA tahun ini belum terbit; angka akan diperbarui otomatis."]}
+                        ] + ([] if final else ["Status 'sementara': arsip tahunan final NASA untuk tahun ini belum terbit; angka diperbarui otomatis tiap pekan dan dapat sedikit berubah."])}
 
 def main():
     os.makedirs(OUT, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
@@ -228,7 +233,7 @@ def main():
     if "--riwayat" in sys.argv: hitung |= set(range(MULAI, sekarang.year))
     # tahun yang belum pernah dihitung atau belum final → hitung ulang
     for y in range(MULAI, sekarang.year + 1):
-        if not selesai(meta.get(str(y), {})): hitung.add(y)
+        if not final(meta.get(str(y), {})): hitung.add(y)
     for y in sorted(hitung):
         if y > sekarang.year: continue
         meta[str(y)] = {}
@@ -237,7 +242,7 @@ def main():
             isi_tahun(D, y, M, k)
             print(f"{y} {SENSOR[k][0]:16} {info.get('sumber', info.get('alasan', '-'))} · titik {info.get('titik', 0)}")
     json.dump(meta, open(meta_f, "w"), indent=1, ensure_ascii=False)
-    simpan_bulanan(D, {y: ("final" if selesai(m) else "sementara") for y, m in meta.items()})
+    simpan_bulanan(D, {y: ("final" if final(m) else "sementara") for y, m in meta.items()})
     idx_f = os.path.join(OUT, "indeks.json")
     idx = json.load(open(idx_f)) if os.path.exists(idx_f) else {"tahun": {}}
     for y in target:

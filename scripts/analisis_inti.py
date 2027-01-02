@@ -6,7 +6,7 @@ sehingga cara hitungnya identik. Semua dihitung langsung dari raster/arsip resmi
  - Tutupan & penggunaan lahan 2000/2005/2010/2015/2020: GLAD GLCLUC 2000–2020 v2 (Potapov et al. 2022), 30 m
  - Hutan 2000 & kehilangan tutupan pohon 2001–2025: Hansen/UMD GFC-2025-v1.13 (Hansen et al. 2013); hutan = tajuk >= 30 %
  - Emisi bruto, serapan bruto, fluks bersih GRK hutan 2001–2025: Harris et al. 2021 + Gibbs et al. 2025, versi 20260327
- - Stok karbon tahun 2000 (atas tanah & total): Harris et al. 2021, versi 20230222
+ - Stok karbon tahun 2000 (atas tanah versi 20230222, total versi 20231108): Harris et al. 2021
  - Emisi karbon metode FREL (beda stok, IPCC Tier 2 sesuai FREL Indonesia 2022 / e-Learning KLHK "Menghitung Emisi Karbon Hutan"):
      data aktivitas = kehilangan tutupan pohon Hansen per tahun; kelas awal = GLCLU epoch sebelum tahun kehilangan
      (pohon > 25 m = hutan primer, 3–25 m = hutan sekunder; lahan kering vs lahan basah/rawa);
@@ -28,7 +28,9 @@ FLUX = {"emisi": CM + "gross_emissions/all_drivers/all_gases/biomass_soil/standa
         "serapan": CM + "gross_removals_AGCO2_BGCO2_all_forest_types/standard/forest_extent/per_pixel/20260327/{}_gross_removals_AGCO2_BGCO2_Mg_pixel_all_forest_types_forest_extent_2001_25.tif",
         "bersih": CM + "net_flux_all_forest_types_all_drivers/biomass_soil/standard/forest_extent/per_pixel/20260327/{}_net_flux_Mg_CO2e_pixel_biomass_soil_forest_extent_2001_25.tif"}
 STOK = {"agc": CM + "carbon_pools/aboveground_carbon/extent_2000/standard/20230222/{}_Mg_AGC_ha_2000.tif",
-        "total": CM + "carbon_pools/total_carbon/extent_2000/standard/20230222/{}_Mg_total_C_ha_2000.tif"}
+        # total karbon: folder 20230222 dihapus GFW (404 sejak akhir Des 2026) → versi 20231108 dulu, versi lama sebagai cadangan
+        "total": [CM + "carbon_pools/total_carbon/extent_2000/standard/20231108/{}_Mg_total_C_ha_2000.tif",
+                  CM + "carbon_pools/total_carbon/extent_2000/standard/20230222/{}_Mg_total_C_ha_2000.tif"]}
 KELAS = [("pohon", "Tutupan pohon (hutan)", (25, 48), "#2D712D"), ("basah_pohon", "Lahan basah berpohon (rawa/gambut berhutan)", (125, 148), "#3B8686"),
          ("pendek", "Vegetasi pendek (semak, belukar, rumput)", (19, 24), "#B3B30E"), ("basah_pendek", "Lahan basah bervegetasi pendek", (102, 124), "#2E92EB"),
          ("jarang", "Lahan terbuka / vegetasi jarang", (0, 18), "#E4D98A"), ("basah_jarang", "Lahan basah terbuka", (100, 101), "#BFC0C0"),
@@ -53,7 +55,7 @@ def _frel_kelas(v):
 SUMBER = {"tutupan_lahan": "GLAD Global Land Cover and Land Use Change 2000–2020 v2 (Potapov et al. 2022, Front. Remote Sens.), 30 m, CC BY 4.0",
           "kehilangan_pohon": "Hansen/UMD/Google/USGS/NASA Global Forest Change GFC-2025-v1.13 (Hansen et al. 2013, Science), 30 m, CC BY 4.0",
           "fluks_karbon": "Forest GHG emissions, removals & net flux 2001–2025 (Harris et al. 2021, Nat. Clim. Change; Gibbs et al. 2025, ESSD), versi 20260327, data publik World Resources Institute, CC BY 4.0",
-          "stok_karbon": "Stok karbon hutan tahun 2000 (Harris et al. 2021), versi 20230222, CC BY 4.0",
+          "stok_karbon": "Stok karbon hutan tahun 2000 (Harris et al. 2021), karbon atas tanah versi 20230222 & total versi 20231108, CC BY 4.0",
           "emisi_frel": "Emisi karbon metode FREL 2022 KLHK (beda stok, kepadatan karbon FREL 2022 × 44/12) dari kehilangan tutupan pohon Hansen GFC v1.13 & kelas awal GLCLU v2",
           "titik_panas": "NASA FIRMS arsip tahunan (VIIRS S-NPP VNP14IMG, VIIRS NOAA-20 VJ114IMG, MODIS MCD14ML) untuk Indonesia; tahun berjalan dari NASA FIRMS API (Standard Processing/NRT)"}
 
@@ -112,6 +114,11 @@ def hitung_raster(geom, klhk=None):
         if g.is_empty: continue
         x0, y0, x1, y1 = g.bounds
         def rd(url):
+            if isinstance(url, (list, tuple)):   # beberapa lokasi berkas (versi baru dulu): pakai yang pertama tersedia
+                for i, u in enumerate(url):
+                    try: return rd(u)
+                    except rasterio.errors.RasterioIOError:
+                        if i == len(url) - 1: raise
             with rasterio.open(url) as src:
                 f = from_bounds(x0, y0, x1, y1, src.transform)   # jendela piksel utuh yang menutup seluruh poligon (tanpa resampling)
                 c0, r0 = math.floor(f.col_off), math.floor(f.row_off); c1, r1 = math.ceil(f.col_off + f.width), math.ceil(f.row_off + f.height)
@@ -159,7 +166,7 @@ def hitung_raster(geom, klhk=None):
         fl = {k: np.nan_to_num(chk(*rd(u.format(tile)), k).astype("float64")) * m for k, u in FLUX.items()}
         A["emis_tot"] += float(fl["emisi"].sum()); A["ser"] += float(fl["serapan"].sum()); A["net"] += float(fl["bersih"].sum())
         for y in range(1, 26): A["emis"][y] += float(fl["emisi"][ly == y].sum())
-        st = {k: np.nan_to_num(chk(*rd(u.format(tile)), k).astype("float64")) for k, u in STOK.items()}
+        st = {k: np.nan_to_num(chk(*rd([x.format(tile) for x in u] if isinstance(u, list) else u.format(tile)), k).astype("float64")) for k, u in STOK.items()}
         A["agc"] += float((st["agc"] * pm).sum()); A["tot"] += float((st["total"] * pm).sum())
         A["agc_f"] += float((st["agc"] * pm * forest).sum()); A["tot_f"] += float((st["total"] * pm * forest).sum())
     loss = {str(2000 + y): round(A["loss"][y], 2) for y in range(1, 26)}; lt = sum(loss.values())
