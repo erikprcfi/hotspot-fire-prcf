@@ -308,3 +308,12 @@ Live ke main bila semua uji lulus.
 - Wilayah SHP (`scripts/wilayah_umum.py`): `lulc_wilayah` – tutupan lahan TAHUNAN Impact Observatory/Microsoft/Esri io-lulc-annual-v02 2017–terbaru (±28 m) per kelas + GeoTIFF kelas 1 pita/tahun (≤ 1,2 MB; dilepas dulu bila paket > 4,4 MB); dicek ulang tiap tahun. Uji Nanga Lauk: selisih ≤ 0,7 % dari perhitungan 10 m (`pembanding_lulc.json`). Klien `wilayah_alat.js` bagian "Tutupan lahan per tahun" + ekspor GeoTIFF/CSV. `versi_data_analisis` memuat tahun berjalan mulai 2027 → tiap Januari semua wilayah SHP dianalisis ulang sekali.
 - PERBAIKAN: `peta3d.js` – peta 3D yang ditutup sebelum pustaka MapLibre selesai dimuat tidak lagi melempar "Container 'p3map' not found" (muncul di uji aplikasi asli).
 - Uji: `tes/uji_fitur_baru.js` (54 pemeriksaan: tamu, Hutan Desa, SHP Riau – isi, unduhan PNG/CSV/ZIP, kanvas time-lapse, kartu Beranda) masuk `uji-harian.yml`. sw pa-v108.
+
+
+## Pemeliharaan 2 Januari 2027 (pergantian tahun)
+- **Analisis ulang tahunan wilayah SHP gagal sejak 1 Jan 2027 (RasterioIOError 404)**: folder stok karbon total GFW `20230222` dihapus penyedia. `scripts/analisis_inti.py` kini memakai `total_carbon/.../20231108/` dengan versi lama sebagai cadangan (daftar URL, berkas pertama yang tersedia). Diuji lokal & di Actions: analisis ulang "diperbarui".
+- **Rekap musim api wilayah SHP ke-2 dst. selalu gagal (FileNotFoundError, sejak ±25 Des 2026)**: `rekap_musim` dimuat ulang tetapi `laporan_bulanan` (dibaca saat impor, memegang `PR_DATA`) tidak → memakai folder sementara wilayah sebelumnya. `wilayah_umum.jalankan()` kini juga memuat ulang modul pendukung (`DEP_PR_DATA`).
+- **Rekap tahunan**: status "final" hanya bila semua sensor berasal dari arsip tahunan resmi NASA (SP). Tahun penuh dari API SP/NRT (2026) = "sementara", dihitung ulang tiap pekan sampai arsip terbit; catatan periode & teks aplikasi (ID/EN) menyesuaikan.
+- `scripts/tle.py`: batas waktu 3 menit + elemen lama untuk satelit yang gagal (langkah Actions sempat habis waktu 5 menit).
+- Uji baru: `tes/uji_luring_web.js` (website PWA online → tanpa sinyal → online, masuk uji harian), `tes/om_tiruan.js` + `OM_TIRUAN=1` untuk `uji_harian.js` / `uji_cuaca_luring.js` bila mesin uji kena batas Open-Meteo (HTTP 429).
+- Hasil uji lokal: uji harian penuh 2 putaran (586 + 586 pembukaan alat), 3 putaran jam-geser (31 Mar 2027, malam tahun baru 2027→2028; 531), website tanpa sinyal 3 + 5 putaran, fitur gelombang 3 ×4, Ganti kode ID ×4, aplikasi asli ×2, unggah SHP, cuaca cadangan – semua 0 masalah. Versi situs pa-v110.
