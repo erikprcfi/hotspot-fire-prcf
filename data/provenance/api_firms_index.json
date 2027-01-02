@@ -15,7 +15,7 @@
   "sp_sampai": "2026-10-31",
   "nrt_sampai": "2026-12-31"
  },
- "diperbarui_utc": "2027-01-01T23:38:41Z",
+ "diperbarui_utc": "2027-01-02T02:24:07Z",
  "VIIRS_SNPP_2027": {},
  "VIIRS_NOAA20_2027": {
   "nrt_sampai": "2027-01-01"
@@ -24,6 +24,6 @@
   "nrt_sampai": "2027-01-01"
  },
  "MODIS_2027": {
-  "nrt_sampai": "2027-01-01"
+  "nrt_sampai": "2027-01-02"
  }
 }
