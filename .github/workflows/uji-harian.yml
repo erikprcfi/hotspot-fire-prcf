@@ -57,6 +57,10 @@ jobs:
         id: baru
         continue-on-error: true
         run: set -o pipefail; node tes/uji_fitur_baru.js | tee tes/hasil_baru.txt
+      - name: Uji website tanpa sinyal (service worker, online → offline → online, 3 putaran)
+        id: luring
+        continue-on-error: true
+        run: set -o pipefail; node tes/uji_luring_web.js | tee tes/hasil_luring.txt
       - name: Kecepatan situs langsung (sinyal baik & 3G lambat)
         id: cepat
         continue-on-error: true
@@ -64,9 +68,9 @@ jobs:
       - name: Laporkan
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GAGAL: ${{ steps.data.outcome == 'failure' || steps.alat.outcome == 'failure' || steps.unggah.outcome == 'failure' || steps.asli.outcome == 'failure' || steps.cepat.outcome == 'failure' || steps.baru.outcome == 'failure' }}
+          GAGAL: ${{ steps.data.outcome == 'failure' || steps.alat.outcome == 'failure' || steps.unggah.outcome == 'failure' || steps.asli.outcome == 'failure' || steps.cepat.outcome == 'failure' || steps.baru.outcome == 'failure' || steps.luring.outcome == 'failure' }}
         run: |
-          { cat tes/hasil_uji.md 2>/dev/null || echo "Uji alat tidak menghasilkan laporan."; echo; echo '### Aplikasi asli (tanpa sinyal, pembaruan)'; echo '```'; tail -25 tes/hasil_asli.txt 2>/dev/null; echo '```'; echo '### Unggah SHP'; echo '```'; tail -30 tes/hasil_unggah.txt 2>/dev/null; echo '```'; echo '### Fitur umum gelombang 3'; echo '```'; grep -E 'LULUS|GAGAL|✗' tes/hasil_baru.txt 2>/dev/null | tail -15; echo '```'; echo '### Validasi data'; echo '```'; tail -15 tes/hasil_data.txt 2>/dev/null; echo '```'; cat tes/hasil_kecepatan.md 2>/dev/null; } > laporan_uji.md
+          { cat tes/hasil_uji.md 2>/dev/null || echo "Uji alat tidak menghasilkan laporan."; echo; echo '### Aplikasi asli (tanpa sinyal, pembaruan)'; echo '```'; tail -25 tes/hasil_asli.txt 2>/dev/null; echo '```'; echo '### Unggah SHP'; echo '```'; tail -30 tes/hasil_unggah.txt 2>/dev/null; echo '```'; echo '### Fitur umum gelombang 3'; echo '```'; grep -E 'LULUS|GAGAL|✗' tes/hasil_baru.txt 2>/dev/null | tail -15; echo '```'; echo '### Website tanpa sinyal'; echo '```'; grep -E 'LULUS|GAGAL' tes/hasil_luring.txt 2>/dev/null | tail -15; echo '```'; echo '### Validasi data'; echo '```'; tail -15 tes/hasil_data.txt 2>/dev/null; echo '```'; cat tes/hasil_kecepatan.md 2>/dev/null; } > laporan_uji.md
           cat laporan_uji.md >> "$GITHUB_STEP_SUMMARY"
           R="$GITHUB_REPOSITORY"; JUDUL="Uji harian: ada bagian aplikasi yang gagal diuji"
           NO=$(gh api "repos/$R/issues?state=open&per_page=100" -q '[.[] | select(.title | startswith("Uji harian"))][0].number // empty')
