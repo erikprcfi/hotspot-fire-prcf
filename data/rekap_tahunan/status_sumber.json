@@ -200,23 +200,47 @@
    "sensor": "VIIRS NOAA-20",
    "tahun": 2026,
    "ada": true,
-   "sumber": "NASA FIRMS Area API VIIRS_NOAA20_SP lalu VIIRS_NOAA20_NRT s.d. 2026-12-27",
-   "sampai": "2026-12-27",
-   "lengkap": false,
+   "sumber": "NASA FIRMS Area API VIIRS_NOAA20_SP lalu VIIRS_NOAA20_NRT s.d. 2026-12-31",
+   "sampai": "2026-12-31",
+   "lengkap": true,
    "celah": [],
-   "titik": 744245,
-   "di_luar_batas": 81556
+   "titik": 744655,
+   "di_luar_batas": 81638
   },
   "m": {
    "sensor": "MODIS Terra/Aqua",
    "tahun": 2026,
    "ada": true,
-   "sumber": "NASA FIRMS Area API MODIS_SP lalu MODIS_NRT s.d. 2026-12-27",
-   "sampai": "2026-12-27",
+   "sumber": "NASA FIRMS Area API MODIS_SP lalu MODIS_NRT s.d. 2026-12-31",
+   "sampai": "2026-12-31",
+   "lengkap": true,
+   "celah": [],
+   "titik": 152600,
+   "di_luar_batas": 10764
+  }
+ },
+ "2027": {
+  "v": {
+   "sensor": "VIIRS NOAA-20",
+   "tahun": 2027,
+   "ada": true,
+   "sumber": "NASA FIRMS Area API VIIRS_NOAA20_SP lalu VIIRS_NOAA20_NRT s.d. 2027-01-01",
+   "sampai": "2027-01-01",
    "lengkap": false,
    "celah": [],
-   "titik": 152550,
-   "di_luar_batas": 10762
+   "titik": 63,
+   "di_luar_batas": 24
+  },
+  "m": {
+   "sensor": "MODIS Terra/Aqua",
+   "tahun": 2027,
+   "ada": true,
+   "sumber": "NASA FIRMS Area API MODIS_SP lalu MODIS_NRT s.d. 2027-01-01",
+   "sampai": "2027-01-01",
+   "lengkap": false,
+   "celah": [],
+   "titik": 2,
+   "di_luar_batas": 0
   }
  }
 }
