@@ -670,9 +670,14 @@ def bulanan_wilayah(site, paket, titik, cache):
     return len(surat)
 
 # ---------------------------------------------------------------- satu wilayah
+DEP_PR_DATA = {"rekap_musim": ("laporan_bulanan",)}
 def jalankan(mod, fn="main", *args):
     """Muat ulang modul skrip agar membaca PR_DATA terbaru, lalu jalankan fungsinya."""
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    # modul pendukung yang membaca PR_DATA saat diimpor (rekap_musim → laporan_bulanan) ikut dimuat ulang; tanpa ini wilayah ke-2 dst.
+    # memakai folder sementara wilayah sebelumnya (rekap_musim gagal: FileNotFoundError sejak Des 2026)
+    for dep in DEP_PR_DATA.get(mod, ()):
+        if dep in sys.modules: importlib.reload(sys.modules[dep])
     m = importlib.import_module(mod); m = importlib.reload(m)
     return getattr(m, fn)(*args)
 
